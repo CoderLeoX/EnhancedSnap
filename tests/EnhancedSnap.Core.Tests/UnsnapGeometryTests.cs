@@ -30,8 +30,45 @@ public class UnsnapGeometryTests
         var grabbed = new PointI(350, 115);
         var cursor = new PointI(700, 500);
         var restored = UnsnapGeometry.FrameUnderCursor(snapped, grabbed, cursor, 600, 400);
-        Assert.Equal(RectI.FromSize(550, 485, 600, 400), restored);
+        Assert.Equal(RectI.FromSize(450, 485, 600, 400), restored);
         Assert.Equal(600, restored.Width);
         Assert.Equal(400, restored.Height);
+    }
+
+    [Fact]
+    public void Right_side_grab_preserves_distance_from_right_edge()
+    {
+        var snapped = RectI.FromSize(100, 100, 1000, 800);
+        var grabbed = new PointI(955, 116); // 144 physical pixels from the rightmost pixel
+        var cursor = new PointI(700, 500);
+        var restored = UnsnapGeometry.FrameUnderCursor(snapped, grabbed, cursor, 600, 400);
+        Assert.Equal(144, restored.Right - 1 - cursor.X);
+        Assert.Equal(16, cursor.Y - restored.Top);
+    }
+
+    [Theory]
+    [InlineData(350, 600, 250)] // left anchor, shrinking
+    [InlineData(955, 600, 455)] // right anchor, shrinking
+    [InlineData(600, 600, 300)] // center region, shrinking
+    [InlineData(350, 1400, 250)] // left anchor, growing
+    [InlineData(955, 1400, 1255)] // right anchor, growing
+    public void Keeps_the_nearest_edge_or_centers_a_disappearing_middle(int grabX, int width, int offset)
+    {
+        var snapped = RectI.FromSize(100, 100, 1000, 800);
+        var cursor = new PointI(-120, 50); // a monitor left of the primary monitor
+        var restored = UnsnapGeometry.FrameUnderCursor(snapped, new PointI(grabX, 117), cursor, width, 400);
+        Assert.Equal(offset, cursor.X - restored.Left);
+        Assert.Equal(17, cursor.Y - restored.Top);
+        Assert.True(restored.Contains(cursor));
+    }
+
+    [Fact]
+    public void Subsequent_motion_translates_the_restored_frame_without_reanchoring()
+    {
+        var snapped = RectI.FromSize(100, 100, 1000, 800);
+        var grabbed = new PointI(955, 116);
+        var first = UnsnapGeometry.FrameUnderCursor(snapped, grabbed, new PointI(700, 500), 600, 400);
+        var again = UnsnapGeometry.FrameUnderCursor(snapped, grabbed, new PointI(730, 527), 600, 400);
+        Assert.Equal(first.Offset(30, 27), again);
     }
 }

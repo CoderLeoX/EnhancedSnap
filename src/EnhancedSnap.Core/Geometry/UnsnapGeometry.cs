@@ -10,11 +10,25 @@ public static class UnsnapGeometry
             (Math.Abs(current.Width - snapped.Width) <= tolerance &&
              Math.Abs(current.Height - snapped.Height) <= tolerance));
 
-    /// <summary>Keep the original horizontal title-bar fraction and vertical grab offset while resizing.</summary>
+    /// <summary>
+    /// Preserve the grab distance from the nearer title-bar edge, not a percentage of the
+    /// snapped width. When the original grab lies in the middle of an area that disappears
+    /// on shrink, fall back to the restored center. Keep the vertical pixel offset as well.
+    /// </summary>
     public static RectI FrameUnderCursor(RectI snapped, PointI grabbed, PointI cursor, int width, int height)
     {
-        double ratio = snapped.Width > 0 ? Math.Clamp((grabbed.X - snapped.Left) / (double)snapped.Width, 0, 1) : 0.5;
+        int horizontalOffset = Math.Max(0, width / 2);
+        if (snapped.Width > 0 && width > 0)
+        {
+            int fromLeft = Math.Clamp(grabbed.X - snapped.Left, 0, snapped.Width - 1);
+            int fromRight = snapped.Width - 1 - fromLeft;
+            int half = (width - 1) / 2;
+            horizontalOffset = fromLeft <= fromRight
+                ? Math.Min(fromLeft, half)
+                : width - 1 - Math.Min(fromRight, half);
+        }
+
         int verticalOffset = Math.Clamp(grabbed.Y - snapped.Top, 0, Math.Max(0, height - 1));
-        return RectI.FromSize(cursor.X - (int)Math.Round(ratio * width), cursor.Y - verticalOffset, width, height);
+        return RectI.FromSize(cursor.X - horizontalOffset, cursor.Y - verticalOffset, width, height);
     }
 }

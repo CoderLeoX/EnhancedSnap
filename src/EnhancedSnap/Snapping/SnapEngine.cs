@@ -990,7 +990,7 @@ internal sealed unsafe class SnapEngine : IInputPolicy, IDisposable
             var (width, height) = ScaleFloating(hwnd, floating);
             if (Math.Abs(frame.Width - width) > 2 || Math.Abs(frame.Height - height) > 2)
             {
-                WindowPlacer.RestoreFloatingSize(hwnd, width, height, cursor);
+                WindowPlacer.RestoreFloatingFrame(hwnd, UnsnapGeometry.FrameUnderCursor(drag.StartFrame, drag.StartCursor, cursor, width, height));
                 Log.Debug($"Unsnap end 0x{hwnd:X}: restoring {width}x{height}");
             }
         }
