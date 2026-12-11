@@ -41,17 +41,25 @@ public sealed partial class MainWindow : Window
             }
         }, () => CaptureNormalSize(persist: true));
 
-        // Fluent 2 material for long-lived app windows: Mica. WinUI falls back to a solid color by itself
-        // when transparency is off, in Energy saver or on unsupported hardware.
-        SystemBackdrop = new MicaBackdrop();
-        ExtendsContentIntoTitleBar = true;
-        SetTitleBar(AppTitleBar);
-        AppWindow.TitleBar.PreferredHeightOption = TitleBarHeightOption.Tall;
+        // On Win10, use the system title bar and the solid theme surface.
+        if (AppInfo.SupportsWindows11Effects)
+        {
+            SystemBackdrop = new MicaBackdrop();
+            ExtendsContentIntoTitleBar = true;
+            SetTitleBar(AppTitleBar);
+            AppWindow.TitleBar.PreferredHeightOption = TitleBarHeightOption.Tall;
+        }
+        else
+        {
+            AppTitleBar.Visibility = Visibility.Collapsed;
+            TitleBarRow.Height = new GridLength(0);
+        }
+
         AppWindow.SetIcon(Path.Combine(AppInfo.BaseDirectory, "Assets", "EnhancedSnap.ico"));
-        AppTitleBar.Loaded += (_, _) =>
+        Nav.Loaded += (_, _) =>
         {
             UpdateForScale();
-            AppTitleBar.XamlRoot.Changed += (_, _) => UpdateForScale();
+            Nav.XamlRoot.Changed += (_, _) => UpdateForScale();
         };
         Nav.Loaded += (_, _) =>
         {
@@ -105,12 +113,15 @@ public sealed partial class MainWindow : Window
             };
         }
 
-        AppWindow.TitleBar.PreferredTheme = theme switch
+        if (AppInfo.SupportsWindows11Effects)
         {
-            AppTheme.Light => TitleBarTheme.Light,
-            AppTheme.Dark => TitleBarTheme.Dark,
-            _ => TitleBarTheme.UseDefaultAppMode,
-        };
+            AppWindow.TitleBar.PreferredTheme = theme switch
+            {
+                AppTheme.Light => TitleBarTheme.Light,
+                AppTheme.Dark => TitleBarTheme.Dark,
+                _ => TitleBarTheme.UseDefaultAppMode,
+            };
+        }
     }
 
     /// <summary>NavigationView names its Settings item in Windows' language; the app may use another one.</summary>
@@ -137,14 +148,18 @@ public sealed partial class MainWindow : Window
     /// </summary>
     private void UpdateForScale()
     {
-        double scale = AppTitleBar.XamlRoot?.RasterizationScale ?? 1;
+        double scale = Nav.XamlRoot?.RasterizationScale ?? 1;
         if (scale == _scale)
         {
             return;
         }
 
         _scale = scale;
-        UpdateTitleIcon(scale);
+        if (AppInfo.SupportsWindows11Effects)
+        {
+            UpdateTitleIcon(scale);
+        }
+
         ApplyMinimumSize();
     }
 

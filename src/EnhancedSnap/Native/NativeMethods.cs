@@ -587,8 +587,19 @@ internal static unsafe partial class NativeMethods
 
     public static bool IsKeyDown(int vk) => (GetAsyncKeyState(vk) & 0x8000) != 0;
 
-    public static int SetDwmInt(nint hwnd, uint attribute, int value) =>
-        DwmSetWindowAttribute(hwnd, attribute, &value, sizeof(int));
+    public static int SetDwmInt(nint hwnd, uint attribute, int value)
+    {
+        if (attribute is DWMWA_USE_HOSTBACKDROPBRUSH or DWMWA_WINDOW_CORNER_PREFERENCE
+            or DWMWA_USE_IMMERSIVE_DARK_MODE or DWMWA_BORDER_COLOR)
+        {
+            if (!EnhancedSnap.Core.AppInfo.SupportsWindows11Effects)
+            {
+                return unchecked((int)0x80070057); // The requested DWM attribute is unavailable.
+            }
+        }
+
+        return DwmSetWindowAttribute(hwnd, attribute, &value, sizeof(int));
+    }
 
     public static bool TryGetFrameBounds(nint hwnd, out RECT frame)
     {

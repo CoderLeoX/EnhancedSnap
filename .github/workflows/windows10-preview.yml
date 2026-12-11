@@ -1,0 +1,33 @@
+name: Windows 10 compatibility preview
+on:
+  push:
+    branches: [feature/windows-10-1.1.9-preview]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Test and build Windows 10-compatible installer and portable ZIP
+        shell: pwsh
+        run: ./build.ps1 -Version 1.1.10 -SkipMsix
+      - name: Identify compatibility preview files and refresh checksums
+        shell: pwsh
+        run: |
+          Set-Location artifacts/dist
+          Rename-Item EnhancedSnap-1.1.10-x64.msi EnhancedSnap-1.1.10-win10-x64.msi
+          Rename-Item EnhancedSnap-1.1.10-x64-portable.zip EnhancedSnap-1.1.10-win10-x64-portable.zip
+          Get-ChildItem -File | Where-Object { $_.Extension -in '.msi', '.zip' } | ForEach-Object { '{0}  {1}' -f (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant(), $_.Name } | Set-Content SHA256SUMS.txt -Encoding ascii
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EnhancedSnap-win10-preview-x64
+          path: |
+            artifacts/dist/EnhancedSnap-1.1.10-win10-x64.msi
+            artifacts/dist/EnhancedSnap-1.1.10-win10-x64-portable.zip
+            artifacts/dist/SHA256SUMS.txt
+          if-no-files-found: error
