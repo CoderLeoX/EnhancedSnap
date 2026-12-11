@@ -9,4 +9,12 @@ public static class UnsnapGeometry
         !current.IsEmpty && !snapped.IsEmpty && (belongsToGroup ||
             (Math.Abs(current.Width - snapped.Width) <= tolerance &&
              Math.Abs(current.Height - snapped.Height) <= tolerance));
+
+    /// <summary>Keep the original horizontal title-bar fraction and vertical grab offset while resizing.</summary>
+    public static RectI FrameUnderCursor(RectI snapped, PointI grabbed, PointI cursor, int width, int height)
+    {
+        double ratio = snapped.Width > 0 ? Math.Clamp((grabbed.X - snapped.Left) / (double)snapped.Width, 0, 1) : 0.5;
+        int verticalOffset = Math.Clamp(grabbed.Y - snapped.Top, 0, Math.Max(0, height - 1));
+        return RectI.FromSize(cursor.X - (int)Math.Round(ratio * width), cursor.Y - verticalOffset, width, height);
+    }
 }

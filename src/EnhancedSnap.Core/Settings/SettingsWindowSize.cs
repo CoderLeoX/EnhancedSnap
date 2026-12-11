@@ -58,11 +58,11 @@ public readonly record struct SettingsWindowSize(int Width, int Height)
         }
     }
 
-    public void Save()
+    public bool Save()
     {
         if (!IsValid)
         {
-            return;
+            return false;
         }
 
         try
@@ -71,10 +71,13 @@ public readonly record struct SettingsWindowSize(int Width, int Height)
             string temp = PathName + ".tmp";
             File.WriteAllText(temp, FormattableString.Invariant($"{Width},{Height}"));
             File.Move(temp, PathName, overwrite: true);
+            Log.Info($"Settings window size saved: {Width}x{Height} epx");
+            return true;
         }
         catch (Exception ex)
         {
             Log.Warn($"Could not save settings window size: {ex.Message}");
+            return false;
         }
     }
 }

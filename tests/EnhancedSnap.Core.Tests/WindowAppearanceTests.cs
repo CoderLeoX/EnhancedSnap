@@ -6,8 +6,8 @@ namespace EnhancedSnap.Core.Tests;
 public class WindowAppearanceTests
 {
     [Theory]
-    [InlineData(true, false, 160)]
-    [InlineData(true, true, 180)]
+    [InlineData(true, false, 140)]
+    [InlineData(true, true, 165)]
     [InlineData(false, false, 255)]
     [InlineData(false, true, 255)]
     public void Snap_bar_tint_respects_the_resolved_transparency_policy(bool acrylic, bool dark, int alpha) =>

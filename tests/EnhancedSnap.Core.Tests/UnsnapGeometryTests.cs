@@ -22,4 +22,16 @@ public class UnsnapGeometryTests
         Assert.True(UnsnapGeometry.CanRestore(resized, snapped, true));
         Assert.False(UnsnapGeometry.CanRestore(default, snapped, true));
     }
+
+    [Fact]
+    public void Continue_dragging_keeps_the_original_mouse_anchor()
+    {
+        var snapped = RectI.FromSize(100, 100, 1000, 800);
+        var grabbed = new PointI(350, 115);
+        var cursor = new PointI(700, 500);
+        var restored = UnsnapGeometry.FrameUnderCursor(snapped, grabbed, cursor, 600, 400);
+        Assert.Equal(RectI.FromSize(550, 485, 600, 400), restored);
+        Assert.Equal(600, restored.Width);
+        Assert.Equal(400, restored.Height);
+    }
 }

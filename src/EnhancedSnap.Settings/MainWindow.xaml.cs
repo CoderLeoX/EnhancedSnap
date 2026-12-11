@@ -17,6 +17,8 @@ namespace EnhancedSnap.Settings;
 public sealed partial class MainWindow : Window
 {
     private SettingsWindowSize _restoredSize;
+    private SettingsWindowSize _lastObservedSize;
+    private bool _sizeDirty;
     private const double MinimalPaneButtonInsetEpx = 44;
 
     public MainWindow(SettingsPage startPage)
@@ -37,7 +39,7 @@ public sealed partial class MainWindow : Window
             {
                 Services.WallpaperPreview.Refresh(DispatcherQueue);
             }
-        });
+        }, () => CaptureNormalSize(persist: true));
 
         // Fluent 2 material for long-lived app windows: Mica. WinUI falls back to a solid color by itself
         // when transparency is off, in Energy saver or on unsupported hardware.
@@ -68,7 +70,8 @@ public sealed partial class MainWindow : Window
         _restoredSize = SettingsWindowSize.Load();
         SizeAndCenter();
         AppWindow.Changed += OnWindowChanged;
-        Closed += (_, _) => _restoredSize.Save();
+        AppWindow.Closing += (_, _) => CaptureNormalSize(persist: true);
+        Closed += (_, _) => SaveRememberedSize();
         ApplyTexts();
         ApplyTheme();
         App.ViewModel.LanguageChanged += OnLanguageChanged;
@@ -322,25 +325,66 @@ public sealed partial class MainWindow : Window
         var work = DisplayArea.GetFromWindowId(AppWindow.Id, DisplayAreaFallback.Primary).WorkArea;
         uint dpi = GetDpiForWindow(WinRT.Interop.WindowNative.GetWindowHandle(this));
         var (width, height) = _restoredSize.FitForDisplay(dpi, work.Width, work.Height);
+        _lastObservedSize = SettingsWindowSize.FromPhysical(width, height, dpi);
         AppWindow.MoveAndResize(new RectInt32(work.X + ((work.Width - width) / 2), work.Y + ((work.Height - height) / 2), width, height));
     }
 
     private void OnWindowChanged(AppWindow sender, AppWindowChangedEventArgs args)
     {
-        // Minimizing or maximizing must not overwrite the last normal window size.
-        if (!args.DidSizeChange || sender.Presenter is not OverlappedPresenter { State: OverlappedPresenterState.Restored })
+        if (args.DidSizeChange)
         {
-            return;
-        }
-
-        var size = sender.Size;
-        uint dpi = GetDpiForWindow(WinRT.Interop.WindowNative.GetWindowHandle(this));
-        var restored = SettingsWindowSize.FromPhysical(size.Width, size.Height, dpi);
-        if (restored.IsValid)
-        {
-            _restoredSize = restored;
+            CaptureNormalSize(persist: false);
         }
     }
+
+    // Read the HWND itself at WM_EXITSIZEMOVE / WM_CLOSE, while it still exists. The WinUI
+    // Changed event may miss a resize or be delivered before its AppWindow.Size is current.
+    private void CaptureNormalSize(bool persist)
+    {
+        nint hwnd = WinRT.Interop.WindowNative.GetWindowHandle(this);
+        if (hwnd != 0 && !IsZoomed(hwnd) && !IsIconic(hwnd) && GetWindowRect(hwnd, out var rect))
+        {
+            uint dpi = GetDpiForWindow(hwnd);
+            var normal = SettingsWindowSize.FromPhysical(rect.Right - rect.Left, rect.Bottom - rect.Top, dpi);
+            if (normal.IsValid && normal != _lastObservedSize)
+            {
+                _lastObservedSize = normal;
+                _restoredSize = normal;
+                _sizeDirty = true;
+            }
+        }
+
+        if (persist)
+        {
+            SaveRememberedSize();
+        }
+    }
+
+    private void SaveRememberedSize()
+    {
+        if (_sizeDirty && _restoredSize.Save())
+        {
+            _sizeDirty = false;
+        }
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct WindowRect
+    {
+        public int Left, Top, Right, Bottom;
+    }
+
+    [LibraryImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool GetWindowRect(nint hwnd, out WindowRect rect);
+
+    [LibraryImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool IsZoomed(nint hwnd);
+
+    [LibraryImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool IsIconic(nint hwnd);
 
     private int Scale(int epx) => (int)Math.Round(epx * GetDpiForWindow(WinRT.Interop.WindowNative.GetWindowHandle(this)) / 96.0);
 

@@ -256,6 +256,7 @@ internal sealed unsafe class SnapEngine : IInputPolicy, IDisposable
         {
             case DragTimerId:
                 UpdateDrag();
+                TryRestoreDuringDrag();
                 break;
             case FlyoutTimerId:
                 CheckFlyoutHover();
@@ -391,18 +392,61 @@ internal sealed unsafe class SnapEngine : IInputPolicy, IDisposable
             _groups.Leave(hwnd); // the frame closes around the remaining windows right away
         }
 
-        if (session.OriginalFloating is { } saved)
-        {
-            var (width, height) = ScaleFloating(hwnd, saved);
-            WindowPlacer.RestoreFloatingSize(hwnd, width, height, session.StartCursor);
-            Log.Debug($"Unsnap start 0x{hwnd:X}: restoring {width}x{height}");
-        }
+        // The native move loop keeps its own rectangle. Let the drag timer resize after
+        // actual motion, rather than relying on a SetWindowPos during MOVESIZESTART.
 
         _drag = session;
         InstallLocationHook(hwnd);
         SetTimer(_host, DragTimerId, DragTimerMs, 0);
         EfficiencyMode.SetCurrentThreadHighQos(true);
         UpdateDrag();
+    }
+
+    private void TryRestoreDuringDrag()
+    {
+        if (_drag is not { OriginalFloating: { } floating } drag || !_settings.RestoreSizeOnUnsnap
+            || !IsKeyDown(VK_LBUTTON) || IsZoomed(drag.Hwnd) || IsIconic(drag.Hwnd))
+        {
+            return;
+        }
+
+        Win32.GetCursorPos(out var point);
+        var cursor = new PointI(point.X, point.Y);
+        var monitor = _monitors.FromPoint(cursor);
+        uint dpi = (uint)(monitor?.Display.Dpi ?? MonitorDpi(drag.Hwnd));
+        if (!drag.RestoreMotionStarted)
+        {
+            drag.RestoreMotionStarted =
+                Math.Abs(cursor.X - drag.StartCursor.X) > GetSystemMetricsForDpi(SM_CXDRAG, dpi)
+                || Math.Abs(cursor.Y - drag.StartCursor.Y) > GetSystemMetricsForDpi(SM_CYDRAG, dpi);
+        }
+        if (!drag.RestoreMotionStarted || WindowPlacer.GetFrame(drag.Hwnd) is not { } current)
+        {
+            return;
+        }
+
+        double factor = dpi / (double)Math.Max(1, floating.Dpi);
+        int width = (int)Math.Round(floating.Width * factor);
+        int height = (int)Math.Round(floating.Height * factor);
+        if (Math.Abs(current.Width - width) <= 2 && Math.Abs(current.Height - height) <= 2)
+        {
+            drag.RestoreAttempts = 0;
+            return;
+        }
+
+        // At most one queued correction each timer tick; don't hammer apps that reject resizing.
+        if (drag.RestoreAttempts++ >= 120)
+        {
+            return;
+        }
+
+        if (!drag.RestoreLogged)
+        {
+            Log.Info($"Unsnap during move: {current.Width}x{current.Height} -> {width}x{height}");
+            drag.RestoreLogged = true;
+        }
+        WindowPlacer.RestoreFloatingFrameDuringMove(drag.Hwnd,
+            UnsnapGeometry.FrameUnderCursor(drag.StartFrame, drag.StartCursor, cursor, width, height));
     }
 
     private void InstallLocationHook(nint hwnd)
@@ -1848,6 +1892,12 @@ internal sealed unsafe class SnapEngine : IInputPolicy, IDisposable
         public PointI StartCursor { get; } = startCursor;
 
         public FloatingSize? OriginalFloating { get; set; }
+
+        public bool RestoreMotionStarted { get; set; }
+
+        public int RestoreAttempts { get; set; }
+
+        public bool RestoreLogged { get; set; }
 
         public bool ZonesActive { get; set; }
 

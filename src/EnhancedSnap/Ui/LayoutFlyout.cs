@@ -89,6 +89,7 @@ internal sealed class LayoutFlyout : PopupWindow
     private float _hiddenY;
     private float _restY;
     private bool _hiding;
+    private string? _lastBackdropState;
     private uint _dwellMs = TabDwellFallbackMs;
     private float[] _tabWidths = [];
 
@@ -542,34 +543,44 @@ internal sealed class LayoutFlyout : PopupWindow
             AddShadowCaster(panel, radius, ShadowBlurEpx, ShadowOffsetEpx, Theme.Dark ? 0.28f : 0.24f);
         }
 
-        bool acrylic = Theme.Acrylic && HostBackdropEnabled;
-        if (Theme.Acrylic && !HostBackdropEnabled)
+        // System policy controls the panel alpha. HostBackdropBrush is optional: its output
+        // may be an opaque color on some Windows/graphics configurations.
+        bool translucent = Theme.Acrylic;
+        if (translucent && !HostBackdropEnabled)
         {
-            Log.Debug("Snap bar host backdrop unavailable; using solid panel");
+            Log.Debug("Snap bar host backdrop unavailable; keeping the translucent tint");
         }
-        if (acrylic)
+        bool backdropAvailable = false;
+        if (translucent && HostBackdropEnabled)
         {
             try
             {
                 var backdrop = C.CreateSpriteVisual();
                 backdrop.Brush = C.CreateHostBackdropBrush();
+                backdrop.Opacity = SnapBarAppearance.BackdropOpacity;
                 backdrop.Size = _panelSize;
                 var outline = C.CreateRoundedRectangleGeometry();
                 outline.Size = _panelSize;
                 outline.CornerRadius = new Vector2(radius);
                 backdrop.Clip = C.CreateGeometricClip(outline);
                 panel.Children.InsertAtTop(backdrop);
+                backdropAvailable = true;
             }
             catch (Exception ex)
             {
-                Log.Warn($"Snap bar backdrop unavailable; using solid panel: {ex.Message}");
-                acrylic = false;
+                Log.Warn($"Snap bar backdrop unavailable; using translucent tint: {ex.Message}");
             }
         }
 
-        // Keep the native host backdrop visible, rather than drawing an almost opaque tint over it.
-        // With transparency disabled (or backdrop unavailable), keep the exact original theme base color.
-        byte alpha = SnapBarAppearance.TintAlpha(acrylic, Theme.Dark);
+        // Even an opaque host image leaves a visible contribution from the desktop underneath.
+        // When Windows transparency is off, return to the original solid base color.
+        byte alpha = SnapBarAppearance.TintAlpha(translucent, Theme.Dark);
+        string state = $"transparency={translucent}, hostBackdropEnabled={HostBackdropEnabled}, brush={backdropAvailable}, tintAlpha={alpha}";
+        if (state != _lastBackdropState)
+        {
+            Log.Info($"Snap bar appearance: {state}");
+            _lastBackdropState = state;
+        }
         var tint = Color.FromArgb(alpha, Theme.PanelTint.R, Theme.PanelTint.G, Theme.PanelTint.B);
         var (surface, _, _) = Shapes.RoundedRect(C, Vector2.Zero, _panelSize, radius, tint, Theme.PanelStroke, MathF.Max(1, Px(1)));
         panel.Children.InsertAtTop(surface);
