@@ -1,0 +1,45 @@
+# Publish the exact Win11 x64 binaries validated in the 1.1.9 preview run.
+# The original upstream release workflow remains unchanged.
+name: Publish fork 1.1.9
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/fork-release-1.1.9.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: fork-release-1.1.9
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.repository == 'CoderLeoX/EnhancedSnap' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verify source and tested artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(sed -n 's/.*<Version>\(.*\)<\/Version>.*/\1/p' Directory.Build.props)" = 1.1.9
+          tested=7d3ebf294cb8f226c3b19c40826df8d9ebb76a76
+          git diff --exit-code "$tested" "$GITHUB_SHA" -- . ':!.github/workflows/local-preview.yml' ':!.github/workflows/fork-release-1.1.9.yml' ':!Directory.Build.props' ':!CHANGELOG.md' ':!docs/FORK-RELEASE-1.1.9.md' ':!README.md' ':!README.zh-CN.md' ':!README.zh-TW.md'
+          test "$(gh api repos/"$GITHUB_REPOSITORY"/actions/runs/48755998530 --jq .head_sha)" = "$tested"
+          test "$(gh api repos/"$GITHUB_REPOSITORY"/actions/runs/48755998530 --jq .conclusion)" = success
+          gh run download 48755998530 --name EnhancedSnap-local-preview-x64 --dir dist
+          (cd dist && sha256sum -c SHA256SUMS.txt)
+          test -f dist/EnhancedSnap-1.1.9-x64.msi
+          test -f dist/EnhancedSnap-1.1.9-x64-portable.zip
+      - name: Publish v1.1.9 on the verified main commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh release create v1.1.9 dist/EnhancedSnap-1.1.9-x64.msi dist/EnhancedSnap-1.1.9-x64-portable.zip dist/SHA256SUMS.txt --target "$GITHUB_SHA" --title "Enhanced Snap 1.1.9 (Windows 11 x64)" --notes-file docs/FORK-RELEASE-1.1.9.md --latest
+          gh release view v1.1.9 --json tagName,isDraft,isPrerelease,assets,url

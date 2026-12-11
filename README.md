@@ -12,6 +12,9 @@
 
 - **Optional gap filling:** turn off **Fill empty zones when dragging** in General to keep empty snap-group zones from capturing a dragged window.
 - **Larger top snap bar:** clearer 104 × 64 effective-pixel layout previews on typical landscape screens, larger tab labels, and DPI-aware scaling.
+- **System-following transparency:** the top snap bar respects the Windows transparency setting, with a solid fallback when transparency is disabled.
+- **Remember settings-window size:** resizing and reopening Settings preserves its last normal size.
+- **Natural unsnapping:** restore the pre-snap size during the same held drag; preserve the title-bar grip and avoid repeated resizing or flicker.
 - **Windows 10:** experimental support is in a [separate preview branch](https://github.com/CoderLeoX/EnhancedSnap/tree/feature/windows-10-preview); not included in the Windows 11 release.
 
 ## Why

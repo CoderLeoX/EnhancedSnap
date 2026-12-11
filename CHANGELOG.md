@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.9 (fork) — 2026-12-11
+
+- The top snap bar follows the Windows transparency setting, with a solid fallback when transparency is disabled.
+- Settings remembers its last normal window size when it is resized and reopened.
+- Restore pre-snap window dimensions during a held title-bar drag, handing off the native move loop without repeated resizing. Preserve horizontal and vertical grip offsets; custom title bars have a move-only fallback when native restart is unavailable.
+- Preserve the gap-fill option and the larger DPI-aware snap-bar previews from 1.1.3.
+- Windows 11 x64 only; Windows 10 compatibility remains a separate preview.
+
 ## 1.1.3 (fork) — 2026-12-11
 
 - Larger top snap-bar previews: 104 effective pixels wide and at least 64 high on landscape displays; larger tab labels.
