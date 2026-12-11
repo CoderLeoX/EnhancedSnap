@@ -1,7 +1,7 @@
 name: GitHub updater preview
 on:
   push:
-    branches: [feature/github-update]
+    branches: [feature/github-update-integrated]
 permissions:
   contents: read
 jobs:

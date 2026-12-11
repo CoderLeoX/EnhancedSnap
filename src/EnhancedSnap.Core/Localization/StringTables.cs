@@ -1,7 +1,7 @@
 namespace EnhancedSnap.Core.Localization;
 
 /// <summary>
-/// Translation tables. Terminology follows Windows 11: zh-Hant uses 「貼齊 / 版面配置 / 視窗 / 工作列」,
+/// Translation tables. Terminology follows Windows: zh-Hant uses 「貼齊 / 版面配置 / 視窗 / 工作列」,
 /// zh-Hans uses 「贴靠 / 布局 / 窗口 / 任务栏」.
 /// </summary>
 internal static class StringTables
@@ -9,7 +9,7 @@ internal static class StringTables
     public static readonly IReadOnlyDictionary<string, string> En = new Dictionary<string, string>
     {
         ["AppName"] = "Enhanced Snap",
-        ["AppTagline"] = "Rounded, evenly spaced snap layouts for Windows 11",
+        ["AppTagline"] = "Custom snap layouts for Windows 10 and 11",
         ["Action_Start"] = "Start",
         ["Action_Add"] = "Add",
         ["Action_Remove"] = "Remove",
@@ -38,7 +38,7 @@ internal static class StringTables
         ["Welcome_Title"] = "Welcome to Enhanced Snap",
         ["Welcome_Body"] = "Hold Shift while dragging any window and drop it on a zone. Snapped windows keep their rounded corners and get even Fluent spacing.",
 
-        ["General_Desc"] = "Snap windows into zones that keep Windows 11's rounded corners",
+        ["General_Desc"] = "Arrange windows in zones with even spacing",
         ["Section_Behavior"] = "Snapping",
         ["Section_System"] = "System",
         ["Setting_Enabled"] = "Snap with zones",
@@ -196,7 +196,7 @@ internal static class StringTables
         ["Update_OriginalProject"] = "Original upstream project",
         ["Update_Ready"] = "Version {0} is ready. Open Settings → Updates to install.",
         ["Update_Reminder"] = "Version {0} is available. Open Settings → Updates to review.",
-        ["About_Desc"] = "The Windows Snap replacement for Windows 11: the same gestures, layouts and snap groups, with rounded corners, even Fluent spacing and a frame behind each group.",
+        ["About_Desc"] = "A Windows Snap replacement for Windows 10 and 11, with customizable layouts, snap groups and even spacing.",
         ["About_OpenData"] = "Open settings folder",
         ["About_OpenLogs"] = "Open logs",
         ["About_Energy"] = "Energy-aware by design",
@@ -283,7 +283,7 @@ internal static class StringTables
 
     public static readonly IReadOnlyDictionary<string, string> ZhHant = new Dictionary<string, string>
     {
-        ["AppTagline"] = "為 Windows 11 打造的圓角、等距貼齊版面配置",
+        ["AppTagline"] = "適用於 Windows 10 和 11 的自訂貼齊版面配置",
         ["Action_Start"] = "啟動",
         ["Action_Add"] = "新增",
         ["Action_Remove"] = "移除",
@@ -311,7 +311,7 @@ internal static class StringTables
         ["Welcome_Title"] = "歡迎使用 Enhanced Snap",
         ["Welcome_Body"] = "拖曳任何視窗時按住 Shift，再放到區域上。貼齊的視窗會保留圓角，並套用一致的 Fluent 間距。",
 
-        ["General_Desc"] = "將視窗貼齊到保留 Windows 11 圓角的區域",
+        ["General_Desc"] = "將視窗貼齊到各個區域，並保留一致的間距",
         ["Section_Behavior"] = "貼齊",
         ["Section_System"] = "系統",
         ["Setting_Enabled"] = "使用區域貼齊",
@@ -468,7 +468,7 @@ internal static class StringTables
         ["Update_OriginalProject"] = "原始上游專案",
         ["Update_Ready"] = "版本 {0} 已下載，請到「設定 → 更新」安裝。",
         ["Update_Reminder"] = "發現新版本 {0}，請到「設定 → 更新」查看。",
-        ["About_Desc"] = "Windows 11 的 Windows 貼齊替代方案：相同的手勢、版面配置與貼齊群組，再加上圓角、一致的 Fluent 間距與群組底板。",
+        ["About_Desc"] = "適用於 Windows 10 和 11 的貼齊工具，提供自訂版面配置、貼齊群組及一致的視窗間距。",
         ["About_OpenData"] = "開啟設定資料夾",
         ["About_OpenLogs"] = "開啟記錄",
         ["About_Energy"] = "節能設計",
@@ -553,7 +553,7 @@ internal static class StringTables
 
     public static readonly IReadOnlyDictionary<string, string> ZhHans = new Dictionary<string, string>
     {
-        ["AppTagline"] = "为 Windows 11 打造的圆角、等距贴靠布局",
+        ["AppTagline"] = "适用于 Windows 10 和 11 的自定义贴靠布局",
         ["Action_Start"] = "启动",
         ["Action_Add"] = "添加",
         ["Action_Remove"] = "移除",
@@ -581,7 +581,7 @@ internal static class StringTables
         ["Welcome_Title"] = "欢迎使用 Enhanced Snap",
         ["Welcome_Body"] = "拖动任何窗口时按住 Shift，再放到区域上。贴靠的窗口会保留圆角，并应用一致的 Fluent 间距。",
 
-        ["General_Desc"] = "将窗口贴靠到保留 Windows 11 圆角的区域",
+        ["General_Desc"] = "将窗口贴靠到各个区域，并保持均匀间距",
         ["Section_Behavior"] = "贴靠",
         ["Section_System"] = "系统",
         ["Setting_Enabled"] = "使用区域贴靠",
@@ -738,7 +738,7 @@ internal static class StringTables
         ["Update_OriginalProject"] = "原始上游项目",
         ["Update_Ready"] = "版本 {0} 已下载，请到「设置 → 更新」安装。",
         ["Update_Reminder"] = "发现新版本 {0}，请到「设置 → 更新」查看。",
-        ["About_Desc"] = "Windows 11 的 Windows 贴靠替代方案：同样的手势、布局和贴靠组，再加上圆角、统一的 Fluent 间距与组底板。",
+        ["About_Desc"] = "适用于 Windows 10 和 11 的贴靠工具，提供自定义布局、贴靠组和均匀的窗口间距。",
         ["About_OpenData"] = "打开设置文件夹",
         ["About_OpenLogs"] = "打开日志",
         ["About_Energy"] = "节能设计",

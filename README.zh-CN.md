@@ -1,10 +1,10 @@
 <h1 align="center">Enhanced Snap · 社区分支</h1>
 
-<p align="center">Windows 10 / 11 上 Windows 贴靠的替代方案，保留均匀间距，并在 Windows 11 上保留圆角。</p>
+<p align="center">适用于 Windows 10 / 11 的窗口布局工具，支持自定义布局和均匀间距。</p>
 
 > **由 [CoderLeoX](https://github.com/CoderLeoX) 维护的非官方社区 Fork。** 原项目：[VikaKumaChR/EnhancedSnap](https://github.com/VikaKumaChR/EnhancedSnap)，由 VikaKumaChR 和原项目贡献者开发。本分支不是原项目的官方发布版，与原作者或 Microsoft 不存在隶属关系，也不代表其背书。保留原项目名称、图标等素材仅用于识别原项目，本分支不主张对其拥有权。
 
-<p align="center"><a href="#安装">安装</a> · <a href="#文档">文档</a> · <a href="CHANGELOG.md">更新日志</a> · <a href="README.md">English</a> · <a href="README.zh-TW.md">正體中文</a></p>
+<p align="center"><a href="https://github.com/CoderLeoX/EnhancedSnap/releases/latest">下载</a> · <a href="#安装">安装</a> · <a href="#快速上手">快速上手</a> · <a href="#应用内更新">更新</a> · <a href="#文档">文档</a> · <a href="CHANGELOG.md">更新日志</a> · <a href="README.md">English</a> · <a href="README.zh-TW.md">正體中文</a></p>
 
 ---
 
@@ -12,10 +12,10 @@
 
 - **可关闭自动补空位**：在常规设置中关闭「拖动时自动补空位」，拖动窗口经过贴靠组空位时不再自动贴靠。
 - **更清晰的顶部布局**：常见横屏下缩略图为 104 × 64 逻辑像素，分类标签更大，并随 DPI 缩放。
-- **顶部布局透明效果跟随系统**：遵循 Windows 的透明效果设置，关闭透明效果时使用不透明背景。
+- **顶部布局透明效果跟随系统**：在 Windows 11 上遵循系统的透明效果设置。Windows 10 使用纯色背景。
 - **记忆设置窗口大小**：调整设置窗口后，下次打开恢复上次的正常窗口尺寸。
 - **自然拖出布局**：按住标题栏拖动时恢复贴靠前尺寸，保持鼠标抓取位置，避免反复缩放和闪烁。
-- **Windows 10 兼容**：从 v1.1.10 起，x64 安装版及免安装版最低目标为 Windows 10 1809（17763）。已在 Windows 10 2004（19041.508）实测通过；Windows 10 使用系统标题栏、纯色背景和系统边框。
+- **Windows 10 / 11 通用**：使用同一个 x64 安装包或免安装包。Windows 10 使用系统标题栏、纯色背景和原生窗口边框。
 
 ## 为什么需要它
 
@@ -28,7 +28,7 @@ Windows 10 使用纯色背景和原生边框。
 
 ## 替代 Windows 贴靠
 
-Enhanced Snap 运行时会**关闭 Windows 贴靠，由自己接手**；暂停、退出或卸载时会立即恢复（如果程序异常退出，下次启动时也会恢复）。
+开启「替代 Windows 贴靠」后，Enhanced Snap 会接手窗口贴靠；暂停、退出或卸载时会立即恢复（如果程序异常退出，下次启动时也会恢复）。
 接手时，已经由 Windows 贴靠排列好的窗口会自动转为 Enhanced Snap 的贴靠组。
 
 以下视觉效果对比以 Windows 11 为准，Windows 10 使用兼容外观。
@@ -54,12 +54,12 @@ Enhanced Snap 运行时会**关闭 Windows 贴靠，由自己接手**；暂停�
 - **即时生效**：调整间距或布局时，已贴靠的窗口会立即重新排列；分辨率、任务栏或显示器变化时，窗口也会留在原来的区域。
 - **取消贴靠时恢复大小**：把已贴靠的窗口拖出来，它会恢复原来的大小。
 - **轻量**：空闲时没有计时器、不轮询，内存占用约 7 MB。
-- **注重隐私**：没有遥测，也不会连接网络。
+- **注重隐私**：没有遥测；仅可选的 GitHub 更新功能会联网。
 - **排除的应用**、**登录时启动**、**English／繁體中文／简体中文** 界面。
 
 ## 安装
 
-需要 Windows 10 1809（内部版本 17763）或更高、x64，包括 Windows 11。已在 Windows 10 2004 实测，其他较旧版本属于兼容性目标，尚不代表全部实测通过。Windows 11 特有视觉效果仅在 Windows 11 上提供。
+需要 Windows 10 1809（内部版本 17763）或更高、x64，包括 Windows 11。已在 Windows 10 2004 实测，其他较旧版本属于兼容性目标，尚不代表全部实测通过。在 Windows 10 上，应用使用系统标题栏、纯色背景和原生窗口边框。
 
 - **[本分支 GitHub Releases](https://github.com/CoderLeoX/EnhancedSnap/releases/latest)**：Windows 10 / 11 x64 的 MSI 安装包、免安装 ZIP 和 SHA-256 校验文件。
 - **原项目官方版本**：[原项目 Releases](https://github.com/VikaKumaChR/EnhancedSnap/releases/latest) 或 [Microsoft Store](https://apps.microsoft.com/detail/9p14s84633ll?mode=direct)。Store 版属于原项目，不是本分支的发布版。
@@ -76,6 +76,16 @@ Windows 可能显示 SmartScreen 的蓝色窗口（英文版标题 *Windows prot
 无法对单个应用放行：如果它拦下这个应用，请改用原项目 Store 版。详见[代码签名](docs/CODE_SIGNING.md)（英文）。
 
 </details>
+
+## 应用内更新
+
+在**设置**中检查本分支的最新正式版。支持仅手动（默认）、自动检查并通知、自动检查并下载三种模式。MSI 安装版可下载并核验 SHA-256，用户确认后打开正常 Windows 安装界面。管理员权限运行的引擎只检查并通知，不下载或执行安装包；免安装版通过 Release 下载，原项目 Store 版由 Store 更新。目前安装包未签名，不会静默安装。
+
+## 快速上手
+
+1. 安装 MSI，或解压免安装 ZIP 后运行 `EnhancedSnap.exe`。
+2. 在「常规」中打开「替代 Windows 贴靠」和「在屏幕顶部显示贴靠布局」。
+3. 将窗口拖到屏幕顶部，再放到所选区域。可在「布局」中选择菜单显示的模板。
 
 ## 文档
 

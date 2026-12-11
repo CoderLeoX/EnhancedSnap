@@ -1,10 +1,10 @@
 <h1 align="center">Enhanced Snap · Community Fork</h1>
 
-<p align="center">The Windows Snap replacement for Windows 10 and 11, with even spacing and Windows 11 rounded corners.</p>
+<p align="center">Custom window layouts and even spacing for Windows 10 and 11.</p>
 
 > **Unofficial community fork maintained by [CoderLeoX](https://github.com/CoderLeoX).** Original project: [VikaKumaChR/EnhancedSnap](https://github.com/VikaKumaChR/EnhancedSnap), created by VikaKumaChR and the upstream contributors. This fork is not an official upstream release and is not affiliated with or endorsed by the upstream maintainers or Microsoft. Original names and assets are retained for identification; their ownership is not claimed by this fork.
 
-<p align="center"><a href="#install">Install</a> · <a href="#documentation">Documentation</a> · <a href="CHANGELOG.md">Changelog</a> · <a href="README.zh-TW.md">正體中文</a> · <a href="README.zh-CN.md">简体中文</a></p>
+<p align="center"><a href="https://github.com/CoderLeoX/EnhancedSnap/releases/latest">Download</a> · <a href="#install">Install</a> · <a href="#quick-start">Quick start</a> · <a href="#updates">Updates</a> · <a href="#documentation">Documentation</a> · <a href="CHANGELOG.md">Changelog</a> · <a href="README.zh-TW.md">正體中文</a> · <a href="README.zh-CN.md">简体中文</a></p>
 
 ---
 
@@ -12,10 +12,10 @@
 
 - **Optional gap filling:** turn off **Fill empty zones when dragging** in General to keep empty snap-group zones from capturing a dragged window.
 - **Larger top snap bar:** clearer 104 × 64 effective-pixel layout previews on typical landscape screens, larger tab labels, and DPI-aware scaling.
-- **System-following transparency:** the top snap bar respects the Windows transparency setting, with a solid fallback when transparency is disabled.
+- **System-following transparency:** on Windows 11, the top snap bar respects the Windows transparency setting. Windows 10 uses a solid background.
 - **Remember settings-window size:** resizing and reopening Settings preserves its last normal size.
 - **Natural unsnapping:** restore the pre-snap size during the same held drag; preserve the title-bar grip and avoid repeated resizing or flicker.
-- **Windows 10 compatibility:** from v1.1.10, the x64 installer and portable build target Windows 10 1809 (build 17763) or later. Tested on Windows 10 2004 (build 19041.508); uses the system title bar, solid surfaces and native corners on Windows 10.
+- **One Windows 10/11 build:** a single x64 installer and portable ZIP. The Windows 10 compatibility appearance uses the system title bar, solid surfaces and native corners.
 
 ## Why
 
@@ -29,7 +29,7 @@ corners rounded using an overlay that follows Windows 11's materials and motion.
 
 ## Replaces Windows Snap
 
-While Enhanced Snap runs it **turns Windows Snap off and does the job itself**, and gives it back the moment
+With **Replace Windows Snap** enabled, Enhanced Snap takes over window snapping and gives it back the moment
 Enhanced Snap is paused, quits or is uninstalled (after a crash, on its next start). Windows that Windows Snap already
 arranged become Enhanced Snap groups.
 
@@ -60,12 +60,12 @@ The visual comparisons below describe Windows 11; Windows 10 uses the compatibil
   resolution, taskbar or monitors change.
 - **Restore on unsnap** – drag a snapped window out and it gets its original size back.
 - **Light** – no timers or polling while idle, about 7 MB of memory.
-- **Private** – no telemetry and no network connections.
+- **Private** – no telemetry. Only the optional GitHub update feature connects to the network.
 - **Excluded apps**, **launch at sign-in**, **English / 繁體中文 / 简体中文**.
 
 ## Install
 
-Requires Windows 10 1809 (build 17763) or later, x64, including Windows 11. Windows 10 2004 was manually tested; other older builds are compatibility targets, not a guarantee of testing. Windows 11-only visual effects are available on Windows 11.
+Requires Windows 10 1809 (build 17763) or later, x64, including Windows 11. Windows 10 2004 was manually tested; other older builds are compatibility targets, not a guarantee of testing. On Windows 10, the app uses the system title bar, solid surfaces and native window corners.
 
 - **[This fork's GitHub Releases](https://github.com/CoderLeoX/EnhancedSnap/releases/latest)**: Windows 10/11 x64 MSI and portable ZIP, with SHA-256 checksums.
 - **Original upstream edition:** [upstream releases](https://github.com/VikaKumaChR/EnhancedSnap/releases/latest) or [Microsoft Store](https://apps.microsoft.com/detail/9p14s84633ll?mode=direct). The Store listing belongs to the original project, not this fork.
@@ -83,6 +83,16 @@ doesn't, delete the file. Smart App Control has no per-app exception: if it bloc
 More in [code signing](docs/CODE_SIGNING.md).
 
 </details>
+
+## Updates
+
+In **Settings**, use **Check for updates** to find the latest stable release of this fork. Choose manual-only (default), automatic checking and notification, or checking and automatic download. MSI installations can download and verify the installer with SHA-256, then open the normal Windows Installer interface after you confirm. For security, an elevated engine checks and notifies but does not download or run installers; portable and Store installations use their own update routes. Releases are currently unsigned, so updates are never silently installed.
+
+## Quick start
+
+1. Install the MSI, or extract the portable ZIP and run `EnhancedSnap.exe`.
+2. In **General**, enable **Replace Windows Snap** and **Snap layouts at the top of the screen**.
+3. Drag a window to the top edge, then drop it onto a zone. In **Layouts**, choose the templates that appear in the menu.
 
 ## Documentation
 

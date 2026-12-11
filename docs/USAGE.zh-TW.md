@@ -9,11 +9,11 @@ Enhanced Snap 沿用 Windows 原本的操作方式，再加上圓角與間距。
 
 | 管道 | 檔案 | 說明 |
 | --- | --- | --- |
-| [**Microsoft Store**](https://apps.microsoft.com/detail/9p14s84633ll) | Enhanced Snap | 由 Store 安裝與更新；登入時啟動（列在「設定 → 應用程式 → 啟動」）。不提供「貼齊以系統管理員身分執行的應用程式」。 |
-| [**GitHub Releases**](https://github.com/VikaKumaChR/EnhancedSnap/releases/latest) | `EnhancedSnap-<版本>-x64.msi` | 以目前使用者安裝（不需系統管理員權限）到 `%LOCALAPPDATA%\Programs\Enhanced Snap`，建立開始功能表捷徑、登入時啟動，可從「設定 → 應用程式」乾淨解除安裝；會取代先前的預覽版。 |
+| [**原專案 Microsoft Store**](https://apps.microsoft.com/detail/9p14s84633ll) | Enhanced Snap | 由 Store 安裝與更新；登入時啟動（列在「設定 → 應用程式 → 啟動」）。不提供「貼齊以系統管理員身分執行的應用程式」。 |
+| [**GitHub Releases**](https://github.com/CoderLeoX/EnhancedSnap/releases/latest) | `EnhancedSnap-<版本>-x64.msi` | 以目前使用者安裝（不需系統管理員權限）到 `%LOCALAPPDATA%\Programs\Enhanced Snap`，建立開始功能表捷徑、登入時啟動，可從「設定 → 應用程式」乾淨解除安裝；會取代先前的預覽版。 |
 | | `EnhancedSnap-<版本>-x64-portable.zip` | 免安裝版：解壓縮後執行 `EnhancedSnap.exe`；如需開機啟動，請在設定中開啟「登入時啟動」。 |
 
-系統需求：**Windows 11**（組建 22000 以上）、x64。不需要另外安裝任何執行環境
+系統需求：**Windows 10 1809**（組建 17763 以上）、x64，包含 Windows 11。Windows 10 使用系統標題列及純色背景。不需要另外安裝任何執行環境
 （.NET 程式碼已編譯為原生程式碼，Windows App SDK 也已內含）。
 
 > GitHub 下載的檔案目前尚未進行程式碼簽章。Microsoft Edge 可能提示檔案不常被下載，Chrome 可能標示為不常見，
@@ -21,6 +21,10 @@ Enhanced Snap 沿用 Windows 原本的操作方式，再加上圓角與間距。
 > 也可能被擋下：這表示 Windows 還不認識這個檔案。開啟前請先核對：`Get-FileHash .\EnhancedSnap-<版本>-x64.msi` 的結果
 > 要和 Release 頁面上檔案旁的 SHA-256、以及 `SHA256SUMS.txt` 相同；不同就刪除檔案。Smart App Control 無法針對單一 app 放行。
 > [Store 版](https://apps.microsoft.com/detail/9p14s84633ll)由 Microsoft 簽章，Windows 不會對它發出警告。另見[程式碼簽章](CODE_SIGNING.md)。
+
+## 更新應用程式
+
+於設定檢查本分支 GitHub Releases。預設僅手動，亦可啟用自動檢查並通知或自動檢查並下載。MSI 安裝版下載後核對 SHA-256，經使用者確認後開啟正常的 Windows 安裝介面。以系統管理員身分執行的引擎僅檢查與通知。免安裝版可開啟 Release 下載新 ZIP；原專案 Store 版由 Microsoft Store 更新。程式不會繞過 Windows 安全提示，亦不會無人值守安裝未簽章的套件。
 
 ## 基本操作
 
@@ -68,4 +72,4 @@ Enhanced Snap 沿用 Windows 原本的操作方式，再加上圓角與間距。
   `%LOCALAPPDATA%\Packages\<套件>\LocalCache\Local\EnhancedSnap`，並在移除應用程式時一併刪除。
   「設定 → 關於 → 開啟設定資料夾」一律會開啟正確的位置。
 
-所有資料都留在您的電腦上：Enhanced Snap 沒有遙測，也不會連線到網路（[隱私權](../PRIVACY.md)）。
+視窗資料、設定與記錄檔留在您的電腦上；Enhanced Snap 沒有遙測，選用更新功能會連線到 GitHub（[隱私權](../PRIVACY.md)）。

@@ -9,11 +9,11 @@ browser, say. Enhanced Snap keeps the way Windows does it and adds rounded corne
 
 | Where | Package | Notes |
 | --- | --- | --- |
-| [**Microsoft Store**](https://apps.microsoft.com/detail/9p14s84633ll) | Enhanced Snap | Installs and updates through the Store; starts at sign-in (listed in *Settings → Apps → Startup*). Doesn't offer *Snap apps running as administrator*. |
-| [**GitHub Releases**](https://github.com/VikaKumaChR/EnhancedSnap/releases/latest) | `EnhancedSnap-<version>-x64.msi` | Per-user install (no admin prompt) into `%LOCALAPPDATA%\Programs\Enhanced Snap`, Start menu shortcut, launches at sign-in, clean uninstall from *Settings → Apps*. Replaces any earlier preview build. |
+| [**Original upstream Microsoft Store**](https://apps.microsoft.com/detail/9p14s84633ll) | Enhanced Snap | Installs and updates through the Store; starts at sign-in (listed in *Settings → Apps → Startup*). Doesn't offer *Snap apps running as administrator*. |
+| [**GitHub Releases**](https://github.com/CoderLeoX/EnhancedSnap/releases/latest) | `EnhancedSnap-<version>-x64.msi` | Per-user install (no admin prompt) into `%LOCALAPPDATA%\Programs\Enhanced Snap`, Start menu shortcut, launches at sign-in, clean uninstall from *Settings → Apps*. Replaces any earlier preview build. |
 | | `EnhancedSnap-<version>-x64-portable.zip` | Unzip anywhere and run `EnhancedSnap.exe`. Enable *Launch at sign-in* in Settings if you want it. |
 
-Requirements: **Windows 11** (build 22000 or later), x64. Nothing else — the .NET code is compiled to native
+Requirements: **Windows 10 1809** (build 17763) or later, x64, including Windows 11. Windows 10 uses system title bars and solid surfaces. Nothing else — the .NET code is compiled to native
 code and the Windows App SDK is bundled.
 
 > The GitHub downloads are not code-signed yet. Microsoft Edge may say the file *isn't commonly downloaded*, Chrome may
@@ -23,6 +23,10 @@ code and the Windows App SDK is bundled.
 > `SHA256SUMS.txt`; if it doesn't, delete the file. Smart App Control has no per-app exception. The
 > [Store version](https://apps.microsoft.com/detail/9p14s84633ll) is signed by Microsoft, and Windows doesn't warn about
 > it. See also [code signing](CODE_SIGNING.md).
+
+## Update the app
+
+In Settings, check for updates from this fork's GitHub Releases. Manual-only is the default; you may enable automatic checks and notifications, or automatic checks and downloads. For MSI installations, the downloaded package is checked against the published SHA-256 and re-checked before opening the Windows Installer with your confirmation. An elevated engine only checks and notifies. Portable users can open the release and download a fresh ZIP; the original Store edition updates through Microsoft Store. The packages are unsigned; the app does not bypass Windows security prompts or perform unattended installation.
 
 ## The basics
 
@@ -77,4 +81,4 @@ Running `EnhancedSnap.exe` again also opens Settings.
   `%LOCALAPPDATA%\Packages\<package>\LocalCache\Local\EnhancedSnap`, and removes them with the app.
   *Settings → About → Open settings folder* opens the right one either way.
 
-Nothing leaves your PC: Enhanced Snap has no telemetry and makes no network connections ([privacy](../PRIVACY.md)).
+Your window data, settings and logs stay on your PC. Enhanced Snap has no telemetry; optional updates connect to GitHub ([privacy](../PRIVACY.md)).

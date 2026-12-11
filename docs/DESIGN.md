@@ -120,7 +120,7 @@ and `GUID_POWER_SAVING_STATUS` (older builds) — event driven.
 
 ## 6. Security & permissions
 
-- No DLL injection, no services, no network access. Elevation only when the user turns on *Snap apps running as
+- No DLL injection or services. Window management is local and has no telemetry; optional updates connect only to GitHub Releases. Elevation only when the user turns on *Snap apps running as
   administrator* (section 7, Administrator mode).
 - Per-user install; settings and logs under `%LOCALAPPDATA%\EnhancedSnap` (the Store package's copy is redirected to
   its own folder, section 9).
