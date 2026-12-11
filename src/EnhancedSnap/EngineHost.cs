@@ -548,7 +548,15 @@ internal sealed unsafe class EngineHost : IDisposable
         CancellationToken token = source.Token;
         nint hwnd = _hwnd;
         bool elevated = Elevation.IsElevated || GitHubUpdates.IsElevated;
-        _ = Task.Run(() => CheckForUpdatesAsync(hwnd, mode, elevated, token), token);
+        _ = Task.Run(() => AutomaticUpdates.RunAsync(mode, elevated, (version, downloaded) =>
+        {
+            lock (_updateLock)
+            {
+                if (token.IsCancellationRequested) return;
+                _updateNotice = (version, downloaded);
+            }
+            Win32.PostMessage(hwnd, UpdateAvailableMessage, 0, 0);
+        }, token), token);
     }
 
     private void StopAutomaticUpdates()
@@ -557,56 +565,6 @@ internal sealed unsafe class EngineHost : IDisposable
         _updateLifetime?.Dispose();
         _updateLifetime = null;
         lock (_updateLock) _updateNotice = null;
-    }
-
-    private async Task CheckForUpdatesAsync(nint hwnd, UpdateMode mode, bool elevated, CancellationToken token)
-    {
-        try
-        {
-            await Task.Delay(TimeSpan.FromSeconds(30), token).ConfigureAwait(false);
-            while (!token.IsCancellationRequested)
-            {
-                // Elevated runs may query public metadata only: no downloads or writes to the per-user cache.
-                if (elevated || GitHubUpdates.BeginAutomaticCheck(DateTimeOffset.UtcNow))
-                {
-                    try
-                    {
-                        if (await GitHubUpdates.CheckAsync(token).ConfigureAwait(false) is { } update)
-                        {
-                            bool downloaded = false;
-                            if (mode == UpdateMode.Download && !elevated && GitHubUpdates.IsMsiInstall
-                                && update is { Installer: not null, Checksums: not null })
-                            {
-                                try
-                                {
-                                    await GitHubUpdates.DownloadInstallerAsync(update, token).ConfigureAwait(false);
-                                    downloaded = true;
-                                }
-                                catch (Exception ex) when (!token.IsCancellationRequested)
-                                {
-                                    Log.Warn($"Automatic update download failed: {ex.GetType().Name}");
-                                }
-                            }
-
-                            lock (_updateLock)
-                            {
-                                if (token.IsCancellationRequested) return;
-                                _updateNotice = (update.Version, downloaded);
-                            }
-                            Win32.PostMessage(hwnd, UpdateAvailableMessage, 0, 0);
-                        }
-                    }
-                    catch (Exception ex) when (!token.IsCancellationRequested)
-                    {
-                        Log.Warn($"Automatic update check failed: {ex.GetType().Name}");
-                    }
-                }
-
-                // Cheap local check every hour when enabled, at most one network request per day.
-                await Task.Delay(TimeSpan.FromHours(elevated ? 24 : 1), token).ConfigureAwait(false);
-            }
-        }
-        catch (OperationCanceledException) when (token.IsCancellationRequested) { }
     }
 
     private void ShowUpdateNotice()
