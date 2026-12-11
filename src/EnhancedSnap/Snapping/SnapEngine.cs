@@ -27,6 +27,10 @@ internal sealed unsafe class SnapEngine : IInputPolicy, IDisposable
     public const nuint FlyoutTimerId = 12;
     public const nuint SurfacesTimerId = 14;
     private const uint DragTimerMs = 33;
+    private const uint CancelNativeMove = 0x001F; // WM_CANCELMODE
+    private const uint RestartNativeMove = 0x00A1; // WM_NCLBUTTONDOWN
+    private const nuint CaptionHit = 2; // HTCAPTION
+    private const int NativeRestartGraceMs = 200;
     private const uint SurfacesIdleMs = 60_000; // GPU devices of the text popups are kept this long after the last one closes
     private const long SnapBarRestMs = 300;     // under a display above, the pointer rests this long at the top first
     private const float PeekShowEpx = 200;      // the pop down peeks once the dragged pointer is this close to the top
@@ -342,6 +346,17 @@ internal sealed unsafe class SnapEngine : IInputPolicy, IDisposable
 
     private void OnMoveSizeStart(nint hwnd)
     {
+        // The old move loop was ended so its cached snapped dimensions would stop competing
+        // with us. The restarted loop belongs to this same gesture, not a new drag.
+        if (_drag is { } resumed && resumed.Hwnd == hwnd && resumed.RestartInitiated && !resumed.RestartEventSeen
+            && (resumed.RestoreHandoff is MoveHandoff.RestartPosted or MoveHandoff.Manual or MoveHandoff.Resumed))
+        {
+            resumed.RestartEventSeen = true;
+            resumed.RestoreHandoff = MoveHandoff.Resumed;
+            Log.Info("Unsnap: native move restarted");
+            return;
+        }
+
         var settings = _settings;
         if (!settings.Enabled || !WindowRules.IsSnappable(hwnd, settings.ExcludedApps))
         {
@@ -392,8 +407,8 @@ internal sealed unsafe class SnapEngine : IInputPolicy, IDisposable
             _groups.Leave(hwnd); // the frame closes around the remaining windows right away
         }
 
-        // The native move loop keeps its own rectangle. Let the drag timer resize after
-        // actual motion, rather than relying on a SetWindowPos during MOVESIZESTART.
+        // Wait for real motion before handing off the native move loop. Never repeatedly
+        // resize while Windows owns the old snapped rectangle.
 
         _drag = session;
         InstallLocationHook(hwnd);
@@ -404,23 +419,79 @@ internal sealed unsafe class SnapEngine : IInputPolicy, IDisposable
 
     private void TryRestoreDuringDrag()
     {
-        if (_drag is not { OriginalFloating: { } floating } drag || !_settings.RestoreSizeOnUnsnap
-            || !IsKeyDown(VK_LBUTTON) || IsZoomed(drag.Hwnd) || IsIconic(drag.Hwnd))
+        if (_drag is not { OriginalFloating: { } floating } drag)
         {
             return;
         }
 
+        bool held = IsKeyDown(VK_LBUTTON);
         Win32.GetCursorPos(out var point);
         var cursor = new PointI(point.X, point.Y);
-        var monitor = _monitors.FromPoint(cursor);
-        uint dpi = (uint)(monitor?.Display.Dpi ?? MonitorDpi(drag.Hwnd));
-        if (!drag.RestoreMotionStarted)
+
+        // If a custom title bar does not accept a fresh native caption move, finish this gesture
+        // ourselves, moving only the already-restored frame (SWP_NOSIZE). No resize tug-of-war.
+        if (drag.RestoreHandoff is MoveHandoff.RestartPosted or MoveHandoff.Manual)
         {
-            drag.RestoreMotionStarted =
-                Math.Abs(cursor.X - drag.StartCursor.X) > GetSystemMetricsForDpi(SM_CXDRAG, dpi)
-                || Math.Abs(cursor.Y - drag.StartCursor.Y) > GetSystemMetricsForDpi(SM_CYDRAG, dpi);
+            if (!held)
+            {
+                if (!IsInNativeMoveSize(drag.Hwnd))
+                {
+                    OnMoveSizeEnd(drag.Hwnd);
+                }
+                return;
+            }
+            if (IsInNativeMoveSize(drag.Hwnd))
+            {
+                drag.RestoreHandoff = MoveHandoff.Resumed;
+                return;
+            }
+            if (drag.RestoreHandoff == MoveHandoff.RestartPosted &&
+                Environment.TickCount64 - drag.HandoffAt < NativeRestartGraceMs)
+            {
+                return;
+            }
+            drag.RestoreHandoff = MoveHandoff.Manual;
+            if (IsKeyDown(VK_ESCAPE))
+            {
+                WindowPlacer.RestoreFloatingFrame(drag.Hwnd, drag.StartFrame);
+                CancelDrag();
+                return;
+            }
+            if (WindowPlacer.GetFrame(drag.Hwnd) is { } actual)
+            {
+                var target = UnsnapGeometry.FrameUnderCursor(drag.StartFrame, drag.StartCursor, cursor, actual.Width, actual.Height);
+                if (actual.Left != target.Left || actual.Top != target.Top)
+                {
+                    WindowPlacer.MoveFloatingFrame(drag.Hwnd, target);
+                }
+            }
+            return;
         }
-        if (!drag.RestoreMotionStarted || WindowPlacer.GetFrame(drag.Hwnd) is not { } current)
+
+        // Only the old loop's end may perform the one-time resize. If cancel fails,
+        // let the normal drop-time fallback restore the size rather than fighting the loop.
+        if (drag.RestoreHandoff == MoveHandoff.CancelPosted)
+        {
+            if (drag.OldMoveEnded && !IsInNativeMoveSize(drag.Hwnd))
+            {
+                if (held)
+                    CompleteRestoreHandoff(drag);
+                else
+                    OnMoveSizeEnd(drag.Hwnd);
+            }
+            return;
+        }
+
+        if (drag.RestoreHandoff != MoveHandoff.None || !held || !_settings.RestoreSizeOnUnsnap
+            || IsZoomed(drag.Hwnd) || IsIconic(drag.Hwnd))
+        {
+            return;
+        }
+
+        uint dpi = (uint)(_monitors.FromPoint(cursor)?.Display.Dpi ?? MonitorDpi(drag.Hwnd));
+        bool moved = Math.Abs(cursor.X - drag.StartCursor.X) > GetSystemMetricsForDpi(SM_CXDRAG, dpi)
+            || Math.Abs(cursor.Y - drag.StartCursor.Y) > GetSystemMetricsForDpi(SM_CYDRAG, dpi);
+        if (!moved || !IsInNativeMoveSize(drag.Hwnd) || WindowPlacer.GetFrame(drag.Hwnd) is not { } current)
         {
             return;
         }
@@ -430,23 +501,53 @@ internal sealed unsafe class SnapEngine : IInputPolicy, IDisposable
         int height = (int)Math.Round(floating.Height * factor);
         if (Math.Abs(current.Width - width) <= 2 && Math.Abs(current.Height - height) <= 2)
         {
-            drag.RestoreAttempts = 0;
+            drag.RestoreHandoff = MoveHandoff.Resumed;
             return;
         }
 
-        // At most one queued correction each timer tick; don't hammer apps that reject resizing.
-        if (drag.RestoreAttempts++ >= 120)
+        drag.RestoreHandoff = MoveHandoff.CancelPosted;
+        if (!Win32.PostMessage(drag.Hwnd, CancelNativeMove, 0, 0))
+        {
+            drag.RestoreHandoff = MoveHandoff.Abandoned;
+        }
+    }
+
+    /// <summary>Called only after the previous native move loop actually ended, and only once per gesture.</summary>
+    private void CompleteRestoreHandoff(DragSession drag)
+    {
+        if (drag.RestoreHandoff != MoveHandoff.CancelPosted || drag.OriginalFloating is not { } floating
+            || !IsKeyDown(VK_LBUTTON) || IsInNativeMoveSize(drag.Hwnd))
         {
             return;
         }
 
-        if (!drag.RestoreLogged)
+        Win32.GetCursorPos(out var point);
+        var cursor = new PointI(point.X, point.Y);
+        double factor = (_monitors.FromPoint(cursor)?.Display.Dpi ?? MonitorDpi(drag.Hwnd)) / (double)Math.Max(1, floating.Dpi);
+        int width = (int)Math.Round(floating.Width * factor);
+        int height = (int)Math.Round(floating.Height * factor);
+        var target = UnsnapGeometry.FrameUnderCursor(drag.StartFrame, drag.StartCursor, cursor, width, height);
+
+        // Set the state before SetWindowPos: a LocationChange may be delivered immediately.
+        drag.RestartInitiated = true;
+        drag.RestoreHandoff = MoveHandoff.RestartPosted;
+        drag.HandoffAt = Environment.TickCount64;
+        WindowPlacer.RestoreFloatingFrame(drag.Hwnd, target);
+        Log.Info($"Unsnap: old move ended, restored window once to {width}x{height}");
+
+        // At the same pointer location, re-enter the native caption move with the new size.
+        // Only post when the original physical button is still down.
+        if (IsKeyDown(VK_LBUTTON) && cursor.X is >= short.MinValue and <= short.MaxValue
+            && cursor.Y is >= short.MinValue and <= short.MaxValue)
         {
-            Log.Info($"Unsnap during move: {current.Width}x{current.Height} -> {width}x{height}");
-            drag.RestoreLogged = true;
+            nint packed = (nint)(((cursor.Y & 0xFFFF) << 16) | (cursor.X & 0xFFFF));
+            if (Win32.PostMessage(drag.Hwnd, RestartNativeMove, CaptionHit, packed))
+            {
+                return;
+            }
         }
-        WindowPlacer.RestoreFloatingFrameDuringMove(drag.Hwnd,
-            UnsnapGeometry.FrameUnderCursor(drag.StartFrame, drag.StartCursor, cursor, width, height));
+
+        drag.RestoreHandoff = MoveHandoff.Manual;
     }
 
     private void InstallLocationHook(nint hwnd)
@@ -818,6 +919,21 @@ internal sealed unsafe class SnapEngine : IInputPolicy, IDisposable
 
         var drag = _drag;
         if (drag is null || drag.Hwnd != hwnd)
+        {
+            return;
+        }
+
+        // Our deliberate cancel is not a drop. Wait until the old move loop has exited,
+        // resize once, then continue the original mouse gesture.
+        if (drag.RestoreHandoff == MoveHandoff.CancelPosted && IsKeyDown(VK_LBUTTON) && !IsKeyDown(VK_ESCAPE))
+        {
+            drag.OldMoveEnded = true;
+            CompleteRestoreHandoff(drag);
+            return;
+        }
+
+        if ((drag.RestoreHandoff is MoveHandoff.RestartPosted or MoveHandoff.Manual)
+            && IsKeyDown(VK_LBUTTON) && !IsKeyDown(VK_ESCAPE))
         {
             return;
         }
@@ -1883,6 +1999,8 @@ internal sealed unsafe class SnapEngine : IInputPolicy, IDisposable
 
     private sealed record ResizeSession(nint Hwnd, SnapGroup Group, RectI StartFrame);
 
+    private enum MoveHandoff { None, CancelPosted, RestartPosted, Resumed, Manual, Abandoned }
+
     private sealed class DragSession(nint hwnd, RectI startFrame, PointI startCursor)
     {
         public nint Hwnd { get; } = hwnd;
@@ -1893,11 +2011,15 @@ internal sealed unsafe class SnapEngine : IInputPolicy, IDisposable
 
         public FloatingSize? OriginalFloating { get; set; }
 
-        public bool RestoreMotionStarted { get; set; }
+        public MoveHandoff RestoreHandoff { get; set; }
 
-        public int RestoreAttempts { get; set; }
+        public bool OldMoveEnded { get; set; }
 
-        public bool RestoreLogged { get; set; }
+        public bool RestartInitiated { get; set; }
+
+        public bool RestartEventSeen { get; set; }
+
+        public long HandoffAt { get; set; }
 
         public bool ZonesActive { get; set; }
 
