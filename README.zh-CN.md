@@ -1,6 +1,6 @@
 <h1 align="center">Enhanced Snap · 社区分支</h1>
 
-<p align="center">Windows 11 上 Windows 贴靠的替代方案，保留圆角和均匀的间距。</p>
+<p align="center">Windows 10 / 11 上 Windows 贴靠的替代方案，保留均匀间距，并在 Windows 11 上保留圆角。</p>
 
 > **由 [CoderLeoX](https://github.com/CoderLeoX) 维护的非官方社区 Fork。** 原项目：[VikaKumaChR/EnhancedSnap](https://github.com/VikaKumaChR/EnhancedSnap)，由 VikaKumaChR 和原项目贡献者开发。本分支不是原项目的官方发布版，与原作者或 Microsoft 不存在隶属关系，也不代表其背书。保留原项目名称、图标等素材仅用于识别原项目，本分支不主张对其拥有权。
 
@@ -15,7 +15,7 @@
 - **顶部布局透明效果跟随系统**：遵循 Windows 的透明效果设置，关闭透明效果时使用不透明背景。
 - **记忆设置窗口大小**：调整设置窗口后，下次打开恢复上次的正常窗口尺寸。
 - **自然拖出布局**：按住标题栏拖动时恢复贴靠前尺寸，保持鼠标抓取位置，避免反复缩放和闪烁。
-- **Windows 10**：兼容性支持仍在[独立预览分支](https://github.com/CoderLeoX/EnhancedSnap/tree/feature/windows-10-preview)，未包含在 Windows 11 正式版中。
+- **Windows 10 兼容**：从 v1.1.10 起，x64 安装版及免安装版最低目标为 Windows 10 1809（17763）。已在 Windows 10 2004（19041.508）实测通过；Windows 10 使用系统标题栏、纯色背景和系统边框。
 
 ## 为什么需要它
 
@@ -23,13 +23,15 @@ Windows 11 的窗口是圆角的，Microsoft Edge 等应用也开始自己绘制
 但 Windows 贴靠仍然让窗口**一个挨一个、没有任何间距**地排列，而且贴靠后会把窗口变成**直角**。
 同时开着几个窗口时，就会出现双层边框、直角外框套着圆角内容、界面拥挤等问题。
 
-Enhanced Snap 把窗口贴靠到**留有 Fluent 间距的区域，并保留每个窗口 8 px 的圆角**；
-贴靠时显示的叠加层也沿用 Windows 11 自己的材质和动画。
+Enhanced Snap 把窗口贴靠到**留有 Fluent 间距的区域**；在 Windows 11 上保留圆角并沿用系统的材质与动画。
+Windows 10 使用纯色背景和原生边框。
 
 ## 替代 Windows 贴靠
 
 Enhanced Snap 运行时会**关闭 Windows 贴靠，由自己接手**；暂停、退出或卸载时会立即恢复（如果程序异常退出，下次启动时也会恢复）。
 接手时，已经由 Windows 贴靠排列好的窗口会自动转为 Enhanced Snap 的贴靠组。
+
+以下视觉效果对比以 Windows 11 为准，Windows 10 使用兼容外观。
 
 | Windows 贴靠 | Enhanced Snap |
 | :-: | :-: |
@@ -57,9 +59,9 @@ Enhanced Snap 运行时会**关闭 Windows 贴靠，由自己接手**；暂停�
 
 ## 安装
 
-需要 Windows 11（内部版本 22000 或更高）、x64。
+需要 Windows 10 1809（内部版本 17763）或更高、x64，包括 Windows 11。已在 Windows 10 2004 实测，其他较旧版本属于兼容性目标，尚不代表全部实测通过。Windows 11 特有视觉效果仅在 Windows 11 上提供。
 
-- **[本分支 GitHub Releases](https://github.com/CoderLeoX/EnhancedSnap/releases/latest)**：Windows 11 x64 的 MSI 安装包、免安装 ZIP 和 SHA-256 校验文件。
+- **[本分支 GitHub Releases](https://github.com/CoderLeoX/EnhancedSnap/releases/latest)**：Windows 10 / 11 x64 的 MSI 安装包、免安装 ZIP 和 SHA-256 校验文件。
 - **原项目官方版本**：[原项目 Releases](https://github.com/VikaKumaChR/EnhancedSnap/releases/latest) 或 [Microsoft Store](https://apps.microsoft.com/detail/9p14s84633ll?mode=direct)。Store 版属于原项目，不是本分支的发布版。
 
 <details>

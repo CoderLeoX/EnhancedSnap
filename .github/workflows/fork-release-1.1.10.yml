@@ -1,0 +1,49 @@
+# Publish the exact Windows x64 binaries validated in the 1.1.10 preview run.
+# The original upstream release workflow remains unchanged.
+name: Publish fork 1.1.10
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/fork-release-1.1.10.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: fork-release-1.1.10
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.repository == 'CoderLeoX/EnhancedSnap' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verify source and tested artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(sed -n 's/.*<Version>\(.*\)<\/Version>.*/\1/p' Directory.Build.props)" = 1.1.10
+          tested=9c3b53f6b2a5d9c16f21290deda3e255234b9cdc
+          git diff --exit-code "$tested" "$GITHUB_SHA" -- . ':!.github/workflows/windows10-preview.yml' ':!.github/workflows/fork-release-1.1.10.yml' ':!CHANGELOG.md' ':!docs/FORK-RELEASE-1.1.10.md' ':!README.md' ':!README.zh-CN.md' ':!README.zh-TW.md' ':!docs/WINDOWS10-PREVIEW.md'
+          test "$(gh api repos/"$GITHUB_REPOSITORY"/actions/runs/48760187619 --jq .head_sha)" = "$tested"
+          test "$(gh api repos/"$GITHUB_REPOSITORY"/actions/runs/48760187619 --jq .conclusion)" = success
+          gh run download 48760187619 --name EnhancedSnap-win10-preview-x64 --dir dist
+          (cd dist && sha256sum -c SHA256SUMS.txt)
+          (cd dist
+            mv EnhancedSnap-1.1.10-win10-x64.msi EnhancedSnap-1.1.10-x64.msi
+            mv EnhancedSnap-1.1.10-win10-x64-portable.zip EnhancedSnap-1.1.10-x64-portable.zip
+            sed -i 's/1.1.10-win10-x64/1.1.10-x64/g' SHA256SUMS.txt
+            sha256sum -c SHA256SUMS.txt
+          )
+      - name: Publish v1.1.10 on the verified main commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh release create v1.1.10 dist/EnhancedSnap-1.1.10-x64.msi dist/EnhancedSnap-1.1.10-x64-portable.zip dist/SHA256SUMS.txt --target "$GITHUB_SHA" --title "Enhanced Snap 1.1.10 (Windows 10/11 x64)" --notes-file docs/FORK-RELEASE-1.1.10.md --latest
+          gh release view v1.1.10 --json tagName,isDraft,isPrerelease,assets,url

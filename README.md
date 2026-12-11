@@ -1,6 +1,6 @@
 <h1 align="center">Enhanced Snap · Community Fork</h1>
 
-<p align="center">The Windows Snap replacement for Windows 11, with rounded corners and even spacing.</p>
+<p align="center">The Windows Snap replacement for Windows 10 and 11, with even spacing and Windows 11 rounded corners.</p>
 
 > **Unofficial community fork maintained by [CoderLeoX](https://github.com/CoderLeoX).** Original project: [VikaKumaChR/EnhancedSnap](https://github.com/VikaKumaChR/EnhancedSnap), created by VikaKumaChR and the upstream contributors. This fork is not an official upstream release and is not affiliated with or endorsed by the upstream maintainers or Microsoft. Original names and assets are retained for identification; their ownership is not claimed by this fork.
 
@@ -15,7 +15,7 @@
 - **System-following transparency:** the top snap bar respects the Windows transparency setting, with a solid fallback when transparency is disabled.
 - **Remember settings-window size:** resizing and reopening Settings preserves its last normal size.
 - **Natural unsnapping:** restore the pre-snap size during the same held drag; preserve the title-bar grip and avoid repeated resizing or flicker.
-- **Windows 10:** experimental support is in a [separate preview branch](https://github.com/CoderLeoX/EnhancedSnap/tree/feature/windows-10-preview); not included in the Windows 11 release.
+- **Windows 10 compatibility:** from v1.1.10, the x64 installer and portable build target Windows 10 1809 (build 17763) or later. Tested on Windows 10 2004 (build 19041.508); uses the system title bar, solid surfaces and native corners on Windows 10.
 
 ## Why
 
@@ -24,14 +24,16 @@ frame. Windows Snap still tiles windows edge to edge and switches them to **squa
 so a multi-window desktop ends up with doubled borders, square frames around rounded content, and no breathing
 room.
 
-Enhanced Snap snaps windows into zones **with Fluent spacing between them, and keeps every window's 8 px
-rounded corners**, using an overlay that follows Windows 11's own materials and motion.
+Enhanced Snap snaps windows into zones **with Fluent spacing between them** and, on Windows 11, keeps window
+corners rounded using an overlay that follows Windows 11's materials and motion. Windows 10 uses solid surfaces and native corners.
 
 ## Replaces Windows Snap
 
 While Enhanced Snap runs it **turns Windows Snap off and does the job itself**, and gives it back the moment
 Enhanced Snap is paused, quits or is uninstalled (after a crash, on its next start). Windows that Windows Snap already
 arranged become Enhanced Snap groups.
+
+The visual comparisons below describe Windows 11; Windows 10 uses the compatibility appearance.
 
 | Windows Snap | Enhanced Snap |
 | --- | --- |
@@ -63,9 +65,9 @@ arranged become Enhanced Snap groups.
 
 ## Install
 
-Requires Windows 11 (build 22000 or later), x64.
+Requires Windows 10 1809 (build 17763) or later, x64, including Windows 11. Windows 10 2004 was manually tested; other older builds are compatibility targets, not a guarantee of testing. Windows 11-only visual effects are available on Windows 11.
 
-- **[This fork's GitHub Releases](https://github.com/CoderLeoX/EnhancedSnap/releases/latest)**: Windows 11 x64 MSI and portable ZIP, with SHA-256 checksums.
+- **[This fork's GitHub Releases](https://github.com/CoderLeoX/EnhancedSnap/releases/latest)**: Windows 10/11 x64 MSI and portable ZIP, with SHA-256 checksums.
 - **Original upstream edition:** [upstream releases](https://github.com/VikaKumaChR/EnhancedSnap/releases/latest) or [Microsoft Store](https://apps.microsoft.com/detail/9p14s84633ll?mode=direct). The Store listing belongs to the original project, not this fork.
 
 <details>

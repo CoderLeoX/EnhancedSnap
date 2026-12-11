@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.10 (fork) — 2026-12-11
+
+- Windows 10 x64 compatibility: platform baseline 1809 (build 17763), with native title bar, solid group/popup surfaces and system window corners on Windows 10.
+- Installer and runtime use the same OS floor. The installer searches the 64-bit Windows build registry before launch conditions in interactive and silent modes.
+- Retains all 1.1.9 features and fixes. Windows 10 Enterprise 2004 (19041.508) passed manual testing; Windows 11 behavior was validated in 1.1.9. Other Windows 10 versions are compatibility targets, not exhaustively tested.
+
 ## 1.1.9 (fork) — 2026-12-11
 
 - The top snap bar follows the Windows transparency setting, with a solid fallback when transparency is disabled.

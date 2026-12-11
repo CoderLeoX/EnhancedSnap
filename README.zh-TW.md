@@ -1,6 +1,6 @@
 <h1 align="center">Enhanced Snap · 社群分支</h1>
 
-<p align="center">Windows 11 的 Windows 貼齊替代方案，保留圓角與等距間隔。</p>
+<p align="center">Windows 10 / 11 的 Windows 貼齊替代方案，保留等距間隔，並於 Windows 11 保留圓角。</p>
 
 > **由 [CoderLeoX](https://github.com/CoderLeoX) 維護的非官方社群 Fork。** 原專案：[VikaKumaChR/EnhancedSnap](https://github.com/VikaKumaChR/EnhancedSnap)，由 VikaKumaChR 及原專案貢獻者開發。本分支不是原專案的官方發佈版，與原作者及 Microsoft 並無隸屬關係，亦不代表其背書。原專案名稱、圖示等素材僅用於識別原專案，本分支不主張其所有權。
 
@@ -15,7 +15,7 @@
 - **頂端貼齊列透明效果跟隨系統**：遵循 Windows 的透明效果設定，關閉透明效果時改用不透明背景。
 - **記憶設定視窗大小**：調整設定視窗後，下次開啟時恢復上次的正常視窗尺寸。
 - **自然拖出貼齊區域**：按住標題列拖曳時還原貼齊前的尺寸，保持滑鼠抓取位置，避免重複縮放及閃爍。
-- **Windows 10**：相容性支援仍在[獨立預覽分支](https://github.com/CoderLeoX/EnhancedSnap/tree/feature/windows-10-preview)，不包含於 Windows 11 正式發佈版。
+- **Windows 10 相容**：自 v1.1.10 起，x64 安裝版及免安裝版最低目標為 Windows 10 1809（17763）。已在 Windows 10 2004（19041.508）實機測試通過；Windows 10 使用系統標題列、純色背景及系統外框。
 
 ## 為什麼需要它
 
@@ -23,13 +23,15 @@ Windows 11 的視窗是圓角，Microsoft Edge 等應用程式也開始自行繪
 但 Windows 貼齊仍然把視窗貼得**邊對邊、毫無間距**，而且貼齊後會變成**直角**。
 多視窗工作時就會出現雙重邊框、直角外框包著圓角內容、畫面擁擠等問題。
 
-Enhanced Snap 讓視窗貼齊到**保有 Fluent 間距的區域，並保留每個視窗 8 px 的圓角**；
-貼齊時的疊加層也遵循 Windows 11 本身的材質與動態設計。
+Enhanced Snap 讓視窗貼齊到**保有 Fluent 間距的區域**；在 Windows 11 上保留圓角並遵循系統材質與動態設計。
+Windows 10 使用純色背景及原生外框。
 
 ## 取代 Windows 貼齊
 
 Enhanced Snap 執行時會**關閉 Windows 貼齊並由自己接手**；暫停、結束或解除安裝時立即還原（若程式異常結束，下次啟動時也會自動還原）。
 接手時，已由 Windows 貼齊排列好的視窗會自動轉為 Enhanced Snap 群組。
+
+下列視覺比較以 Windows 11 為準，Windows 10 採用相容外觀。
 
 | Windows 貼齊 | Enhanced Snap |
 | :-: | :-: |
@@ -57,9 +59,9 @@ Enhanced Snap 執行時會**關閉 Windows 貼齊並由自己接手**；暫停�
 
 ## 安裝
 
-需要 Windows 11（組建 22000 以上）、x64。
+需要 Windows 10 1809（組建 17763）以上、x64，包含 Windows 11。已在 Windows 10 2004 實機測試；其他較舊版本是相容性目標，不代表均已實測。Windows 11 專屬視覺效果僅於 Windows 11 提供。
 
-- **[本分支 GitHub Releases](https://github.com/CoderLeoX/EnhancedSnap/releases/latest)**：Windows 11 x64 的 MSI 安裝程式、免安裝 ZIP 與 SHA-256 校驗檔。
+- **[本分支 GitHub Releases](https://github.com/CoderLeoX/EnhancedSnap/releases/latest)**：Windows 10 / 11 x64 的 MSI 安裝程式、免安裝 ZIP 與 SHA-256 校驗檔。
 - **原專案官方版本**：[原專案 Releases](https://github.com/VikaKumaChR/EnhancedSnap/releases/latest) 或 [Microsoft Store](https://apps.microsoft.com/detail/9p14s84633ll?mode=direct)。Store 版屬於原專案，不是本分支的發佈版。
 
 <details>
