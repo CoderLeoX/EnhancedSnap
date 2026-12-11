@@ -1,4 +1,5 @@
 using System.Numerics;
+using EnhancedSnap.Core.Diagnostics;
 using EnhancedSnap.Core.Geometry;
 using EnhancedSnap.Core.Layouts;
 using EnhancedSnap.Core.Localization;
@@ -529,8 +530,8 @@ internal sealed class LayoutFlyout : PopupWindow
     /// elevation 28 (fluent2.microsoft.design/elevation: the high elevation ramp, $shadow28, which Fluent gives bottom
     /// sheets, side navigation and raised tab bars — panels at a screen edge, like this one): a key layer (blur 28, y 14;
     /// 24 % light, 28 % dark) and an ambient layer (y 0; blur 8 and 20 % light, blur 2 and 20 % dark). The shadows are
-    /// cast by opaque sprites under the surface, so the acrylic never has to render inside an offscreen layer. None in
-    /// high contrast, which outlines with the stroke.
+    /// cast by transparent sprites with rectangular shadow masks, not opaque rectangles that can block the live backdrop.
+    /// None in high contrast, which outlines with the stroke.
     /// </summary>
     private void BuildPanelSurface(ContainerVisual panel)
     {
@@ -541,19 +542,36 @@ internal sealed class LayoutFlyout : PopupWindow
             AddShadowCaster(panel, radius, ShadowBlurEpx, ShadowOffsetEpx, Theme.Dark ? 0.28f : 0.24f);
         }
 
-        if (Theme.Acrylic)
+        bool acrylic = Theme.Acrylic && HostBackdropEnabled;
+        if (Theme.Acrylic && !HostBackdropEnabled)
         {
-            var backdrop = C.CreateSpriteVisual();
-            backdrop.Brush = C.CreateHostBackdropBrush();
-            backdrop.Size = _panelSize;
-            var outline = C.CreateRoundedRectangleGeometry();
-            outline.Size = _panelSize;
-            outline.CornerRadius = new Vector2(radius);
-            backdrop.Clip = C.CreateGeometricClip(outline);
-            panel.Children.InsertAtTop(backdrop);
+            Log.Debug("Snap bar host backdrop unavailable; using solid panel");
+        }
+        if (acrylic)
+        {
+            try
+            {
+                var backdrop = C.CreateSpriteVisual();
+                backdrop.Brush = C.CreateHostBackdropBrush();
+                backdrop.Size = _panelSize;
+                var outline = C.CreateRoundedRectangleGeometry();
+                outline.Size = _panelSize;
+                outline.CornerRadius = new Vector2(radius);
+                backdrop.Clip = C.CreateGeometricClip(outline);
+                panel.Children.InsertAtTop(backdrop);
+            }
+            catch (Exception ex)
+            {
+                Log.Warn($"Snap bar backdrop unavailable; using solid panel: {ex.Message}");
+                acrylic = false;
+            }
         }
 
-        var (surface, _, _) = Shapes.RoundedRect(C, Vector2.Zero, _panelSize, radius, Theme.PanelTint, Theme.PanelStroke, MathF.Max(1, Px(1)));
+        // Keep the native host backdrop visible, rather than drawing an almost opaque tint over it.
+        // With transparency disabled (or backdrop unavailable), keep the exact original theme base color.
+        byte alpha = SnapBarAppearance.TintAlpha(acrylic, Theme.Dark);
+        var tint = Color.FromArgb(alpha, Theme.PanelTint.R, Theme.PanelTint.G, Theme.PanelTint.B);
+        var (surface, _, _) = Shapes.RoundedRect(C, Vector2.Zero, _panelSize, radius, tint, Theme.PanelStroke, MathF.Max(1, Px(1)));
         panel.Children.InsertAtTop(surface);
     }
 
@@ -569,8 +587,11 @@ internal sealed class LayoutFlyout : PopupWindow
         var caster = C.CreateSpriteVisual();
         caster.Offset = new Vector3(inset, inset, 0);
         caster.Size = Vector2.Max(Vector2.One, _panelSize - new Vector2(2 * inset));
-        caster.Brush = C.CreateColorBrush(Color.FromArgb(255, Theme.PanelTint.R, Theme.PanelTint.G, Theme.PanelTint.B));
+        // Default SpriteVisual shadow policy uses the rectangular size, independent of brush alpha.
+        // The transparent caster itself must not obscure the acrylic or substitute a solid layer.
+        caster.Brush = C.CreateColorBrush(Color.FromArgb(0, 0, 0, 0));
         var shadow = C.CreateDropShadow();
+        shadow.SourcePolicy = CompositionDropShadowSourcePolicy.Default;
         shadow.BlurRadius = Px(blurEpx);
         shadow.Offset = new Vector3(0, Px(offsetEpx), 0);
         shadow.Color = Color.FromArgb((byte)MathF.Round(255 * alpha), 0, 0, 0);

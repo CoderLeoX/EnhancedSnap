@@ -16,10 +16,7 @@ namespace EnhancedSnap.Settings;
 
 public sealed partial class MainWindow : Window
 {
-    private const int DefaultWidthEpx = 1080;
-    private const int DefaultHeightEpx = 780;
-    private const int MinimumWidthEpx = 520;
-    private const int MinimumHeightEpx = 480;
+    private SettingsWindowSize _restoredSize;
     private const double MinimalPaneButtonInsetEpx = 44;
 
     public MainWindow(SettingsPage startPage)
@@ -68,7 +65,10 @@ public sealed partial class MainWindow : Window
         Nav.PaneClosed += (_, _) => ApplySettingsItemText();
         ApplyMinimumSize();
 
+        _restoredSize = SettingsWindowSize.Load();
         SizeAndCenter();
+        AppWindow.Changed += OnWindowChanged;
+        Closed += (_, _) => _restoredSize.Save();
         ApplyTexts();
         ApplyTheme();
         App.ViewModel.LanguageChanged += OnLanguageChanged;
@@ -162,8 +162,8 @@ public sealed partial class MainWindow : Window
     {
         if (AppWindow.Presenter is OverlappedPresenter presenter)
         {
-            presenter.PreferredMinimumWidth = Scale(MinimumWidthEpx);
-            presenter.PreferredMinimumHeight = Scale(MinimumHeightEpx);
+            presenter.PreferredMinimumWidth = Scale(SettingsWindowSize.MinimumWidth);
+            presenter.PreferredMinimumHeight = Scale(SettingsWindowSize.MinimumHeight);
         }
     }
 
@@ -319,12 +319,27 @@ public sealed partial class MainWindow : Window
 
     private void SizeAndCenter()
     {
-        int width = Scale(DefaultWidthEpx);
-        int height = Scale(DefaultHeightEpx);
         var work = DisplayArea.GetFromWindowId(AppWindow.Id, DisplayAreaFallback.Primary).WorkArea;
-        width = Math.Min(width, work.Width - 48);
-        height = Math.Min(height, work.Height - 48);
+        uint dpi = GetDpiForWindow(WinRT.Interop.WindowNative.GetWindowHandle(this));
+        var (width, height) = _restoredSize.FitForDisplay(dpi, work.Width, work.Height);
         AppWindow.MoveAndResize(new RectInt32(work.X + ((work.Width - width) / 2), work.Y + ((work.Height - height) / 2), width, height));
+    }
+
+    private void OnWindowChanged(AppWindow sender, AppWindowChangedEventArgs args)
+    {
+        // Minimizing or maximizing must not overwrite the last normal window size.
+        if (!args.DidSizeChange || sender.Presenter is not OverlappedPresenter { State: OverlappedPresenterState.Restored })
+        {
+            return;
+        }
+
+        var size = sender.Size;
+        uint dpi = GetDpiForWindow(WinRT.Interop.WindowNative.GetWindowHandle(this));
+        var restored = SettingsWindowSize.FromPhysical(size.Width, size.Height, dpi);
+        if (restored.IsValid)
+        {
+            _restoredSize = restored;
+        }
     }
 
     private int Scale(int epx) => (int)Math.Round(epx * GetDpiForWindow(WinRT.Interop.WindowNative.GetWindowHandle(this)) / 96.0);

@@ -1005,6 +1005,13 @@ internal sealed unsafe class SnapEngine : IInputPolicy, IDisposable
             _snapBar = bar;
         }
 
+        // Some transparency changes are not broadcast with the expected WM_SETTINGCHANGE area.
+        // Re-read once per opening, never per drag frame, before resolving the Acrylic fallback.
+        if (_system.Refresh())
+        {
+            OnVisualStateChanged();
+        }
+
         HideAssist();
         var sets = SnapBarSetsFor(monitor);
         _snapBar.ShowBar(hwnd, monitor, _groups.Theme, sets, SnapBarCatalog.IndexOf(sets, _snapBarSet), expand);
