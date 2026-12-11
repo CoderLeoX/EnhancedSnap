@@ -36,6 +36,13 @@ public sealed partial class SettingsViewModel : INotifyPropertyChanged
 
     public AppSettings Current => _settings;
 
+    public int UpdateModeIndex
+    {
+        get => (int)_settings.Updates;
+        set => Set((int)_settings.Updates, value < 0 ? (int)_settings.Updates : Math.Clamp(value, 0, 2),
+            v => _settings.Updates = (UpdateMode)v);
+    }
+
     public bool Enabled { get => _settings.Enabled; set => Set(_settings.Enabled, value, v => _settings.Enabled = v); }
 
     public int ActivationIndex

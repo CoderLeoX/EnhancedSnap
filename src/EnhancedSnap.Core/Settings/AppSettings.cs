@@ -97,6 +97,14 @@ public enum LayoutOrientation
     Rows,
 }
 
+/// <summary>Opt-in updater behavior for unpackaged editions.</summary>
+public enum UpdateMode
+{
+    Manual,
+    Notify,
+    Download,
+}
+
 /// <summary>Persisted user settings (%LOCALAPPDATA%\EnhancedSnap\settings.json).</summary>
 public sealed class AppSettings
 {
@@ -198,6 +206,9 @@ public sealed class AppSettings
     /// <summary>Set by the settings app once the welcome tip has been dismissed.</summary>
     public bool WelcomeDismissed { get; set; }
 
+    /// <summary>Opt-in GitHub release checks. Download mode stages an MSI but never starts it automatically.</summary>
+    public UpdateMode Updates { get; set; }
+
     /// <summary>Clamp values coming from disk so a hand-edited file can never break the engine.</summary>
     public void Normalize()
     {
@@ -221,6 +232,7 @@ public sealed class AppSettings
         SnapBarLayouts.Normalize(id => customIds.Contains(id)
             || (LayoutCatalog.FindBuiltIn(id) is { } builtIn && builtIn.Id != LayoutCatalog.Full));
         Language ??= "";
+        if (!Enum.IsDefined(Updates)) Updates = UpdateMode.Manual;
         SchemaVersion = CurrentSchemaVersion;
     }
 

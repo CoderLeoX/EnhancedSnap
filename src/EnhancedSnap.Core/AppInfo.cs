@@ -37,7 +37,10 @@ public static class AppInfo
     public static bool SupportsWindows11Effects => OperatingSystem.IsWindowsVersionAtLeast(10, 0, FirstWindows11Build);
 
     /// <summary>The GitHub repository: source, releases, documents and issues.</summary>
-    public const string RepositoryUrl = "https://github.com/VikaKumaChR/EnhancedSnap";
+    public const string RepositoryUrl = "https://github.com/CoderLeoX/EnhancedSnap";
+
+    /// <summary>The original upstream project, credited separately from this fork's releases.</summary>
+    public const string OriginalRepositoryUrl = "https://github.com/VikaKumaChR/EnhancedSnap";
 
     /// <summary>The latest release (installer and ZIP), the way to administrator mode for Store users.</summary>
     public const string ReleasesUrl = RepositoryUrl + "/releases/latest";

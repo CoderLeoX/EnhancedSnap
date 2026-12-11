@@ -40,7 +40,7 @@ public class AdminModeAndFeedbackTests
         string url = Feedback.IssueUrl("1.0.2", "Installer (MSI)", "10.0.26300.7171");
 
         Assert.Equal(
-            "https://github.com/VikaKumaChR/EnhancedSnap/issues/new?template=feedback.yml&version=1.0.2&edition=Installer%20%28MSI%29&windows=10.0.26300.7171",
+            "https://github.com/CoderLeoX/EnhancedSnap/issues/new?template=feedback.yml&version=1.0.2&edition=Installer%20%28MSI%29&windows=10.0.26300.7171",
             url);
     }
 

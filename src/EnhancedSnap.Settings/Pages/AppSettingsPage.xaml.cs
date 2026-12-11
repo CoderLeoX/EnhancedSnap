@@ -3,6 +3,8 @@ using EnhancedSnap.Core;
 using EnhancedSnap.Core.Localization;
 using EnhancedSnap.Core.Platform;
 using EnhancedSnap.Settings.Services;
+using EnhancedSnap.Core.Updates;
+using EnhancedSnap.Core.Diagnostics;
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -13,18 +15,112 @@ namespace EnhancedSnap.Settings.Pages;
 /// <summary>Settings: app appearance (theme, language) and About (feedback, files, license, repository).</summary>
 public sealed partial class AppSettingsPage : Page
 {
+    private UpdateRelease? _update;
+    private CancellationTokenSource? _pageLifetime;
+
     public AppSettingsPage()
     {
         InitializeComponent();
         VersionText.Text = S.Format(S.About_Version, AppInfo.Version);
+        if (AppInfo.IsPackaged)
+        {
+            GitHubUpdateControls.Visibility = Visibility.Collapsed;
+            StoreUpdateMessage.Visibility = Visibility.Visible;
+        }
+
+        Loaded += (_, _) => _pageLifetime ??= new CancellationTokenSource();
+        Unloaded += (_, _) =>
+        {
+            _pageLifetime?.Cancel();
+            _pageLifetime?.Dispose();
+            _pageLifetime = null;
+        };
     }
 
     public Strings S { get; } = Strings.Current;
 
     public SettingsViewModel Vm => App.ViewModel;
 
-    // UPDATE: In-app update check (GitHub Releases) for the installer and ZIP versions; not when AppInfo.IsPackaged,
-    // which the Store updates.
+    private async void CheckUpdates_Click(object sender, RoutedEventArgs e)
+    {
+        if (AppInfo.IsPackaged || _pageLifetime is null) return;
+        var token = _pageLifetime.Token;
+        CheckUpdatesButton.IsEnabled = false;
+        ApplyUpdateButton.Visibility = Visibility.Collapsed;
+        _update = null;
+        UpdateStatusText.Text = S.Update_Checking;
+        try
+        {
+            _update = await GitHubUpdates.CheckAsync(token);
+            if (token.IsCancellationRequested) return;
+            if (_update is null)
+            {
+                UpdateStatusText.Text = S.Update_Current;
+                return;
+            }
+            UpdateStatusText.Text = S.Format(S.Update_Available, _update.Version);
+            ApplyUpdateButton.Content = CanUseMsi(_update) ? S.Update_Install : S.Update_OpenRelease;
+            ApplyUpdateButton.Visibility = Visibility.Visible;
+        }
+        catch (Exception ex)
+        {
+            if (!token.IsCancellationRequested)
+            {
+                Log.Warn($"Update check failed: {ex.GetType().Name}");
+                UpdateStatusText.Text = S.Update_CheckFailed;
+            }
+        }
+        finally
+        {
+            if (!token.IsCancellationRequested) CheckUpdatesButton.IsEnabled = true;
+        }
+    }
+
+    private static bool CanUseMsi(UpdateRelease release) =>
+        !GitHubUpdates.IsElevated && GitHubUpdates.IsMsiInstall && release is { Installer: not null, Checksums: not null };
+
+    private async void ApplyUpdate_Click(object sender, RoutedEventArgs e)
+    {
+        if (_update is not { } update || _pageLifetime is null) return;
+        var token = _pageLifetime.Token;
+        CheckUpdatesButton.IsEnabled = false;
+        ApplyUpdateButton.IsEnabled = false;
+        try
+        {
+            if (!CanUseMsi(update))
+            {
+                if (!await Windows.System.Launcher.LaunchUriAsync(update.ReleaseUrl))
+                    UpdateStatusText.Text = S.Update_InstallFailed;
+                return;
+            }
+
+            UpdateStatusText.Text = S.Update_Verifying;
+            var installer = await GitHubUpdates.DownloadInstallerAsync(update, token);
+            if (token.IsCancellationRequested) return;
+            // Shell open preserves Windows Installer's UI, OS checks and Internet zone marking.
+            // Never call msiexec with a silent switch or remove the unsigned-publisher warning.
+            await using var verified = await installer.OpenVerifiedAsync(token);
+            token.ThrowIfCancellationRequested();
+            using var launched = Process.Start(new ProcessStartInfo(installer.Path) { UseShellExecute = true });
+            UpdateStatusText.Text = S.Update_OpenedInstaller;
+        }
+        catch (Exception ex)
+        {
+            if (!token.IsCancellationRequested)
+            {
+                Log.Warn($"Update preparation failed: {ex.GetType().Name}");
+                UpdateStatusText.Text = S.Update_InstallFailed;
+            }
+        }
+        finally
+        {
+            if (!token.IsCancellationRequested)
+            {
+                CheckUpdatesButton.IsEnabled = true;
+                ApplyUpdateButton.IsEnabled = true;
+            }
+        }
+    }
 
     /// <summary>Navigation parameter true: opened as About (--page about), so the About section opens.</summary>
     protected override void OnNavigatedTo(NavigationEventArgs e)
@@ -52,6 +148,8 @@ public sealed partial class AppSettingsPage : Page
     private void Privacy_Click(object sender, RoutedEventArgs e) => Open(AppInfo.RepositoryFileUrl("PRIVACY.md"));
 
     private void Repository_Click(object sender, RoutedEventArgs e) => Open(AppInfo.RepositoryUrl);
+
+    private void OriginalRepository_Click(object sender, RoutedEventArgs e) => Open(AppInfo.OriginalRepositoryUrl);
 
     private void OpenData_Click(object sender, RoutedEventArgs e) => OpenFolder(AppInfo.DataDirectory);
 
