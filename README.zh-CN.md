@@ -1,14 +1,18 @@
-<p align="center"><img src="assets/AppIcon-256.png" width="96" alt="Enhanced Snap 图标"></p>
-
-<h1 align="center">Enhanced Snap</h1>
+<h1 align="center">Enhanced Snap · 社区分支</h1>
 
 <p align="center">Windows 11 上 Windows 贴靠的替代方案，保留圆角和均匀的间距。</p>
 
-<p align="center"><a href="https://apps.microsoft.com/detail/9p14s84633ll?mode=direct"><img src="https://get.microsoft.com/images/zh-cn%20dark.svg" width="200" alt="从商店下载 Microsoft Store"></a></p>
+> **由 [CoderLeoX](https://github.com/CoderLeoX) 维护的非官方社区 Fork。** 原项目：[VikaKumaChR/EnhancedSnap](https://github.com/VikaKumaChR/EnhancedSnap)，由 VikaKumaChR 和原项目贡献者开发。本分支不是原项目的官方发布版，与原作者或 Microsoft 不存在隶属关系，也不代表其背书。保留原项目名称、图标等素材仅用于识别原项目，本分支不主张对其拥有权。
 
 <p align="center"><a href="#安装">安装</a> · <a href="#文档">文档</a> · <a href="CHANGELOG.md">更新日志</a> · <a href="README.md">English</a> · <a href="README.zh-TW.md">正體中文</a></p>
 
 ---
+
+## 本分支的改动
+
+- **可关闭自动补空位**：在常规设置中关闭「拖动时自动补空位」，拖动窗口经过贴靠组空位时不再自动贴靠。
+- **更清晰的顶部布局**：常见横屏下缩略图为 104 × 64 逻辑像素，分类标签更大，并随 DPI 缩放。
+- **Windows 10**：兼容性支持仍在[独立预览分支](https://github.com/CoderLeoX/EnhancedSnap/tree/feature/windows-10-preview)，未包含在 Windows 11 正式版中。
 
 ## 为什么需要它
 
@@ -18,8 +22,6 @@ Windows 11 的窗口是圆角的，Microsoft Edge 等应用也开始自己绘制
 
 Enhanced Snap 把窗口贴靠到**留有 Fluent 间距的区域，并保留每个窗口 8 px 的圆角**；
 贴靠时显示的叠加层也沿用 Windows 11 自己的材质和动画。
-
-<p align="center"><img src="docs/images/demo-compare.gif" width="800" alt="两个贴靠窗口之间接缝上端的特写：Windows 贴靠是直角，两个窗口紧挨在一起（0 px）；Enhanced Snap 保留圆角，窗口之间和屏幕边缘都留有 8 px 间距。"></p>
 
 ## 替代 Windows 贴靠
 
@@ -33,7 +35,7 @@ Enhanced Snap 运行时会**关闭 Windows 贴靠，由自己接手**；暂停�
 | 屏幕顶部的贴靠布局总是只有固定几种 | **在贴靠布局菜单里放你自己的布局**：默认、上下分割，以及最多 12 个布局的自定义组合；把指针停在组合名称上即可切换，拖动时也可以转动鼠标滚轮 |
 | 贴靠助手 | 在剩余区域显示其他窗口的实时缩略图，可以用鼠标或键盘选择 |
 | 任务栏预览、<kbd>Alt</kbd>＋<kbd>Tab</kbd> 和任务视图中的贴靠组 | 同样的 **组 \| …** 条目：可以从任务栏预览整组窗口，单击即可让整组回到前面，**点 X 会关闭组内的所有窗口**；从组内窗口切换时排在最前面 |
-| 贴靠组中的空区域要等贴靠助手再次出现才能补上 | **把任意窗口拖到空位上**，它就会加入贴靠组 |
+| 贴靠组中的空区域要等贴靠助手再次出现才能补上 | **把任意窗口拖到空位上**即可加入贴靠组（可在常规设置中关闭） |
 | 两个窗口接缝上的分隔线 | **每个间隙**都有亚克力分隔条，任何窗口都不会被压到小于它的最小尺寸 |
 | 可以贴靠以管理员身份运行的应用 | 同样可以，Windows 只询问一次（安装版和免安装版） |
 | 直角、一个挨一个 | 每个贴靠组后方都有 Edge 风格的**底板**，可选云母、云母 Alt、亚克力或纯色 |
@@ -54,10 +56,8 @@ Enhanced Snap 运行时会**关闭 Windows 贴靠，由自己接手**；暂停�
 
 需要 Windows 11（内部版本 22000 或更高）、x64。
 
-- **[Microsoft Store](https://apps.microsoft.com/detail/9p14s84633ll?mode=direct)**（推荐）：通过 Store 安装和更新。安装包由
-  Microsoft 签名，Windows 不会对它发出警告。
-- **[GitHub Releases](https://github.com/VikaKumaChR/EnhancedSnap/releases/latest)**：`EnhancedSnap-<版本>-x64.msi`
-  （为当前用户安装，不需要管理员权限）或免安装版 ZIP。
+- **[本分支 GitHub Releases](https://github.com/CoderLeoX/EnhancedSnap/releases/latest)**：Windows 11 x64 的 MSI 安装包、免安装 ZIP 和 SHA-256 校验文件。
+- **原项目官方版本**：[原项目 Releases](https://github.com/VikaKumaChR/EnhancedSnap/releases/latest) 或 [Microsoft Store](https://apps.microsoft.com/detail/9p14s84633ll?mode=direct)。Store 版属于原项目，不是本分支的发布版。
 
 <details>
 <summary>为什么 Windows 可能对从 GitHub 下载的文件发出警告，以及如何验证</summary>
@@ -68,7 +68,7 @@ Windows 可能显示 SmartScreen 的蓝色窗口（英文版标题 *Windows prot
 
 打开之前，在下载文件夹打开 PowerShell，运行 `Get-FileHash .\EnhancedSnap-<版本>-x64.msi`。哈希值要和 Release
 页面上文件旁边的 SHA-256 以及 `SHA256SUMS.txt` 里对应的一行完全相同；不同就删除文件。Smart App Control
-无法对单个应用放行：如果它拦下这个应用，请改用 Store 版。详见[代码签名](docs/CODE_SIGNING.md)（英文）。
+无法对单个应用放行：如果它拦下这个应用，请改用原项目 Store 版。详见[代码签名](docs/CODE_SIGNING.md)（英文）。
 
 </details>
 
@@ -84,9 +84,4 @@ Windows 可能显示 SmartScreen 的蓝色窗口（英文版标题 *Windows prot
 
 ## 许可证和贡献者
 
-[![许可证：MIT](https://img.shields.io/github/license/VikaKumaChR/EnhancedSnap)](LICENSE)
-[![贡献者](https://img.shields.io/github/contributors/VikaKumaChR/EnhancedSnap)](https://github.com/VikaKumaChR/EnhancedSnap/graphs/contributors)
-
-Enhanced Snap 以 [MIT 许可证](LICENSE)开源；发布版中的第三方组件仍适用各自的许可证（[第三方声明](THIRD-PARTY-NOTICES.md)）。
-欢迎提交问题和 pull request，所有贡献者都列在[贡献者页面](https://github.com/VikaKumaChR/EnhancedSnap/graphs/contributors)。
-Enhanced Snap 是独立项目，与 Microsoft 无关。
+保留原项目的 [MIT 许可证](LICENSE)和版权声明；第三方组件仍适用各自的许可证（[第三方声明](THIRD-PARTY-NOTICES.md)）。原项目及其继承的代码、素材应归功于[原项目贡献者](https://github.com/VikaKumaChR/EnhancedSnap/graphs/contributors)。本分支新增改动记录在提交历史和更新日志中。

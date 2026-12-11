@@ -1,14 +1,18 @@
-<p align="center"><img src="assets/AppIcon-256.png" width="96" alt="Enhanced Snap icon"></p>
-
-<h1 align="center">Enhanced Snap</h1>
+<h1 align="center">Enhanced Snap · Community Fork</h1>
 
 <p align="center">The Windows Snap replacement for Windows 11, with rounded corners and even spacing.</p>
 
-<p align="center"><a href="https://apps.microsoft.com/detail/9p14s84633ll?mode=direct"><img src="https://get.microsoft.com/images/en-us%20dark.svg" width="200" alt="Download from the Microsoft Store"></a></p>
+> **Unofficial community fork maintained by [CoderLeoX](https://github.com/CoderLeoX).** Original project: [VikaKumaChR/EnhancedSnap](https://github.com/VikaKumaChR/EnhancedSnap), created by VikaKumaChR and the upstream contributors. This fork is not an official upstream release and is not affiliated with or endorsed by the upstream maintainers or Microsoft. Original names and assets are retained for identification; their ownership is not claimed by this fork.
 
 <p align="center"><a href="#install">Install</a> · <a href="#documentation">Documentation</a> · <a href="CHANGELOG.md">Changelog</a> · <a href="README.zh-TW.md">正體中文</a> · <a href="README.zh-CN.md">简体中文</a></p>
 
 ---
+
+## Changes in this fork
+
+- **Optional gap filling:** turn off **Fill empty zones when dragging** in General to keep empty snap-group zones from capturing a dragged window.
+- **Larger top snap bar:** clearer 104 × 64 effective-pixel layout previews on typical landscape screens, larger tab labels, and DPI-aware scaling.
+- **Windows 10:** experimental support is in a [separate preview branch](https://github.com/CoderLeoX/EnhancedSnap/tree/feature/windows-10-preview); not included in the Windows 11 release.
 
 ## Why
 
@@ -19,8 +23,6 @@ room.
 
 Enhanced Snap snaps windows into zones **with Fluent spacing between them, and keeps every window's 8 px
 rounded corners**, using an overlay that follows Windows 11's own materials and motion.
-
-<p align="center"><img src="docs/images/demo-compare.gif" width="800" alt="The top of the seam between two snapped windows, close up. With Windows Snap the corners are square and the windows touch (0 px). With Enhanced Snap the corners stay rounded and there are 8 px between the windows and the screen edge."></p>
 
 ## Replaces Windows Snap
 
@@ -35,7 +37,7 @@ arranged become Enhanced Snap groups.
 | The snap bar always offers the same few layouts | **Your own layouts in the snap layout menu**: Default, Top and bottom and a Custom set of up to 12; rest the pointer on a set's name to switch, or turn the wheel while you drag |
 | Snap Assist | Live thumbnails in the remaining zones; mouse or keyboard |
 | Snap groups in taskbar previews, <kbd>Alt</kbd> + <kbd>Tab</kbd> and Task View | The same **Group \| …** entries — peek from the taskbar, click to bring the group back, **X closes all its windows** — listed first when you switch from one of its windows |
-| A group's empty zone stays empty until Snap Assist runs again | **Drag any window into the empty space** and it joins the group |
+| A group's empty zone stays empty until Snap Assist runs again | **Drag any window into the empty space** to join the group (optional; disable in General) |
 | A divider on the seam between two windows | An acrylic divider on **every gap**, and no window is squeezed below its minimum size |
 | Snaps apps running as administrator | The same, after one prompt (installer and ZIP versions) |
 | Square corners, edge to edge | An Edge-style **frame behind each group** in Mica, Mica Alt, Acrylic or a solid color |
@@ -60,10 +62,8 @@ arranged become Enhanced Snap groups.
 
 Requires Windows 11 (build 22000 or later), x64.
 
-- **[Microsoft Store](https://apps.microsoft.com/detail/9p14s84633ll?mode=direct)** (recommended): installs and
-  updates through the Store. Microsoft signs the package, so Windows doesn't warn about it.
-- **[GitHub Releases](https://github.com/VikaKumaChR/EnhancedSnap/releases/latest)**: `EnhancedSnap-<version>-x64.msi`
-  (per-user install, no admin prompt) or the portable ZIP.
+- **[This fork's GitHub Releases](https://github.com/CoderLeoX/EnhancedSnap/releases/latest)**: Windows 11 x64 MSI and portable ZIP, with SHA-256 checksums.
+- **Original upstream edition:** [upstream releases](https://github.com/VikaKumaChR/EnhancedSnap/releases/latest) or [Microsoft Store](https://apps.microsoft.com/detail/9p14s84633ll?mode=direct). The Store listing belongs to the original project, not this fork.
 
 <details>
 <summary>Why Windows may warn about a GitHub download, and how to check one</summary>
@@ -74,7 +74,7 @@ if it is on, may block the app. That means Windows doesn't know the file yet, no
 
 Before you open it, run `Get-FileHash .\EnhancedSnap-<version>-x64.msi` in PowerShell in your Downloads folder. The
 hash must match the SHA-256 shown next to the file on the release page and its line in `SHA256SUMS.txt`; if it
-doesn't, delete the file. Smart App Control has no per-app exception: if it blocks the app, use the Store version.
+doesn't, delete the file. Smart App Control has no per-app exception: if it blocks the app, use the original upstream Store version.
 More in [code signing](docs/CODE_SIGNING.md).
 
 </details>
@@ -89,10 +89,4 @@ More in [code signing](docs/CODE_SIGNING.md).
 
 ## License and contributors
 
-[![License: MIT](https://img.shields.io/github/license/VikaKumaChR/EnhancedSnap)](LICENSE)
-[![Contributors](https://img.shields.io/github/contributors/VikaKumaChR/EnhancedSnap)](https://github.com/VikaKumaChR/EnhancedSnap/graphs/contributors)
-
-Enhanced Snap is open source under the [MIT License](LICENSE); the third-party components in its release builds keep
-their own licenses ([notices](THIRD-PARTY-NOTICES.md)). Issues and pull requests are welcome; everyone who has
-contributed is on the [contributors page](https://github.com/VikaKumaChR/EnhancedSnap/graphs/contributors).
-Enhanced Snap is an independent project and is not affiliated with Microsoft.
+The original [MIT License](LICENSE) and copyright notice are preserved; third-party components retain their respective licenses ([notices](THIRD-PARTY-NOTICES.md)). Credit for the original project and its inherited code and assets belongs to its [upstream contributors](https://github.com/VikaKumaChR/EnhancedSnap/graphs/contributors). Fork-specific changes are tracked in the repository history and changelog.
