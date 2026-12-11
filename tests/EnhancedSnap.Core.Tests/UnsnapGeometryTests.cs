@@ -71,4 +71,17 @@ public class UnsnapGeometryTests
         var again = UnsnapGeometry.FrameUnderCursor(snapped, grabbed, new PointI(730, 527), 600, 400);
         Assert.Equal(first.Offset(30, 27), again);
     }
+    [Fact]
+    public void Delayed_move_start_uses_actual_button_down_y_not_later_pointer_position()
+    {
+        var pressed = RectI.FromSize(100, 100, 1000, 800);
+        var point = new PointI(350, 112); // exact 12px title-bar grip
+        var moveFrame = pressed.Offset(30, 5);
+        var deliveredCursor = new PointI(380, 143); // asynchronous callback saw 38px
+        var anchor = UnsnapGeometry.PreserveVerticalGrab(moveFrame, deliveredCursor, pressed, point);
+        Assert.Equal(12, anchor.Y - moveFrame.Top);
+        Assert.Equal(deliveredCursor.X, anchor.X);
+        var restored = UnsnapGeometry.FrameUnderCursor(moveFrame, anchor, new PointI(700, 500), 600, 400);
+        Assert.Equal(488, restored.Top);
+    }
 }

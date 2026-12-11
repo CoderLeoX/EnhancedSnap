@@ -10,6 +10,10 @@ public static class UnsnapGeometry
             (Math.Abs(current.Width - snapped.Width) <= tolerance &&
              Math.Abs(current.Height - snapped.Height) <= tolerance));
 
+    /// <summary>Use the mouse-down's exact Y offset, even when the move-start event arrives late.</summary>
+    public static PointI PreserveVerticalGrab(RectI moveStartFrame, PointI moveStartCursor, RectI pressFrame, PointI pressPoint)
+        => new(moveStartCursor.X, moveStartFrame.Top + Math.Clamp(pressPoint.Y - pressFrame.Top, 0, Math.Max(0, pressFrame.Height - 1)));
+
     /// <summary>
     /// Preserve the grab distance from the nearer title-bar edge, not a percentage of the
     /// snapped width. When the original grab lies in the middle of an area that disappears

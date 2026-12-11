@@ -57,6 +57,9 @@ internal sealed unsafe class SnapEngine : IInputPolicy, IDisposable
     private nint _moveSizeHook;
     private nint _locationHook;
     private DragSession? _drag;
+    // Written by the low-level input thread before Windows sees the physical button-down.
+    private sealed record PrimaryPress(nint Hwnd, RectI Frame, PointI Point);
+    private PrimaryPress? _primaryPress;
     private ResizeSession? _resize;
     private nint _resizing;
     private LayoutFlyout? _flyout;      // snap layouts on the maximize button (hover) and Win + Z
@@ -100,10 +103,29 @@ internal sealed unsafe class SnapEngine : IInputPolicy, IDisposable
 
     public nint SwitcherProxy(nint hwnd) => _groups.SwitcherProxy(hwnd);
 
+    public void CapturePrimaryPress(POINT point)
+    {
+        // Only read native window geometry; never query the target's window procedure
+        // or the UI-thread-owned snap tracker from the global hook.
+        var settings = Volatile.Read(ref _settings);
+        PrimaryPress? press = null;
+        if (settings.Enabled && settings.RestoreSizeOnUnsnap)
+        {
+            nint hit = WindowFromPoint(point);
+            nint hwnd = hit == 0 ? 0 : GetAncestor(hit, GA_ROOT);
+            var cursor = new PointI(point.X, point.Y);
+            if (hwnd != 0 && WindowPlacer.GetFrame(hwnd) is { } frame && frame.Contains(cursor))
+                press = new PrimaryPress(hwnd, frame, cursor);
+        }
+        Volatile.Write(ref _primaryPress, press);
+    }
+
+    public void ReleasePrimaryPress() => Volatile.Write(ref _primaryPress, null);
+
     /// <summary>Which hooks the input thread needs for the current settings.</summary>
     public (bool Keyboard, bool Mouse) InputNeeds(AppSettings s) => (
         s.Enabled && (s.OverrideWinArrows || s.ReplaceWindowsSnap || s.GroupsInTaskbar),
-        s.Enabled && s.ReplaceWindowsSnap && TakeoverActive && (s.LayoutsOnMaximizeHover || s.SnapAssist || s.SnapBar));
+        s.Enabled && (s.RestoreSizeOnUnsnap || (s.ReplaceWindowsSnap && TakeoverActive && (s.LayoutsOnMaximizeHover || s.SnapAssist || s.SnapBar))));
 
     /// <summary>
     /// Whether Windows Snap is out of the way, so Enhanced Snap's snap bar, edges, flyout and Snap Assist may show: it is
@@ -353,7 +375,11 @@ internal sealed unsafe class SnapEngine : IInputPolicy, IDisposable
         {
             resumed.RestartEventSeen = true;
             resumed.RestoreHandoff = MoveHandoff.Resumed;
-            Log.Info("Unsnap: native move restarted");
+            Win32.GetCursorPos(out var resumedCursor);
+            if (WindowPlacer.GetFrame(hwnd) is { } resumedFrame)
+                Log.Info($"Unsnap: native move restarted; anchorY={resumed.GrabCursor.Y - resumed.StartFrame.Top}, actualY={resumedCursor.Y - resumedFrame.Top}");
+            else
+                Log.Info("Unsnap: native move restarted");
             return;
         }
 
@@ -400,6 +426,14 @@ internal sealed unsafe class SnapEngine : IInputPolicy, IDisposable
             && _tracker.TryGetFloating(hwnd, out var floating))
         {
             session.OriginalFloating = floating;
+            var press = Volatile.Read(ref _primaryPress);
+            if (IsKeyDown(VK_LBUTTON) && press is not null && press.Hwnd == hwnd)
+            {
+                // MOVESIZESTART arrives asynchronously and may see the mouse already
+                // below the title bar. Translate the original physical press Y to this frame.
+                session.GrabCursor = UnsnapGeometry.PreserveVerticalGrab(frame, session.StartCursor, press.Frame, press.Point);
+                Log.Info($"Unsnap: captured press Y={session.GrabCursor.Y - frame.Top}, move-start Y={session.StartCursor.Y - frame.Top}");
+            }
         }
 
         if (group is not null)
@@ -459,7 +493,7 @@ internal sealed unsafe class SnapEngine : IInputPolicy, IDisposable
             }
             if (WindowPlacer.GetFrame(drag.Hwnd) is { } actual)
             {
-                var target = UnsnapGeometry.FrameUnderCursor(drag.StartFrame, drag.StartCursor, cursor, actual.Width, actual.Height);
+                var target = UnsnapGeometry.FrameUnderCursor(drag.StartFrame, drag.GrabCursor, cursor, actual.Width, actual.Height);
                 if (actual.Left != target.Left || actual.Top != target.Top)
                 {
                     WindowPlacer.MoveFloatingFrame(drag.Hwnd, target);
@@ -526,14 +560,27 @@ internal sealed unsafe class SnapEngine : IInputPolicy, IDisposable
         double factor = (_monitors.FromPoint(cursor)?.Display.Dpi ?? MonitorDpi(drag.Hwnd)) / (double)Math.Max(1, floating.Dpi);
         int width = (int)Math.Round(floating.Width * factor);
         int height = (int)Math.Round(floating.Height * factor);
-        var target = UnsnapGeometry.FrameUnderCursor(drag.StartFrame, drag.StartCursor, cursor, width, height);
+        var target = UnsnapGeometry.FrameUnderCursor(drag.StartFrame, drag.GrabCursor, cursor, width, height);
 
         // Set the state before SetWindowPos: a LocationChange may be delivered immediately.
         drag.RestartInitiated = true;
         drag.RestoreHandoff = MoveHandoff.RestartPosted;
         drag.HandoffAt = Environment.TickCount64;
         WindowPlacer.RestoreFloatingFrame(drag.Hwnd, target);
-        Log.Info($"Unsnap: old move ended, restored window once to {width}x{height}");
+        Log.Info($"Unsnap: old move ended, restored window once to {width}x{height}; anchorY={drag.GrabCursor.Y - drag.StartFrame.Top}");
+
+        // SetWindowPos can take a few milliseconds in another process. If the pointer
+        // moved while the resize was being applied, align once (move only) BEFORE
+        // posting the new caption press, so that the native loop inherits the same grip.
+        Win32.GetCursorPos(out var latest);
+        if (IsKeyDown(VK_LBUTTON) && WindowPlacer.GetFrame(drag.Hwnd) is { } restored && !restored.IsEmpty)
+        {
+            cursor = new PointI(latest.X, latest.Y);
+            var aligned = UnsnapGeometry.FrameUnderCursor(drag.StartFrame, drag.GrabCursor, cursor, restored.Width, restored.Height);
+            if (restored.Left != aligned.Left || restored.Top != aligned.Top)
+                WindowPlacer.MoveFloatingFrame(drag.Hwnd, aligned, asynchronous: false);
+            Log.Info($"Unsnap: pre-restart anchorY={cursor.Y - aligned.Top}");
+        }
 
         // At the same pointer location, re-enter the native caption move with the new size.
         // Only post when the original physical button is still down.
@@ -990,7 +1037,7 @@ internal sealed unsafe class SnapEngine : IInputPolicy, IDisposable
             var (width, height) = ScaleFloating(hwnd, floating);
             if (Math.Abs(frame.Width - width) > 2 || Math.Abs(frame.Height - height) > 2)
             {
-                WindowPlacer.RestoreFloatingFrame(hwnd, UnsnapGeometry.FrameUnderCursor(drag.StartFrame, drag.StartCursor, cursor, width, height));
+                WindowPlacer.RestoreFloatingFrame(hwnd, UnsnapGeometry.FrameUnderCursor(drag.StartFrame, drag.GrabCursor, cursor, width, height));
                 Log.Debug($"Unsnap end 0x{hwnd:X}: restoring {width}x{height}");
             }
         }
@@ -2008,6 +2055,8 @@ internal sealed unsafe class SnapEngine : IInputPolicy, IDisposable
         public RectI StartFrame { get; } = startFrame;
 
         public PointI StartCursor { get; } = startCursor;
+
+        public PointI GrabCursor { get; set; } = startCursor;
 
         public FloatingSize? OriginalFloating { get; set; }
 

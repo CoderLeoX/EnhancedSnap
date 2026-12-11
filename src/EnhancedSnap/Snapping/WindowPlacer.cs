@@ -126,10 +126,10 @@ internal static unsafe class WindowPlacer
     }
 
     /// <summary>Manual continuation only if a new native move loop could not be started. Never resize.</summary>
-    public static void MoveFloatingFrame(nint hwnd, RectI target)
+    public static void MoveFloatingFrame(nint hwnd, RectI target, bool asynchronous = true)
     {
         var desired = Borders.Measure(hwnd).Expand(target);
-        SetWindowPos(hwnd, 0, desired.Left, desired.Top, 0, 0, MoveFlags | SWP_NOSIZE | 0x4000 /* SWP_ASYNCWINDOWPOS */);
+        SetWindowPos(hwnd, 0, desired.Left, desired.Top, 0, 0, MoveFlags | SWP_NOSIZE | (asynchronous ? 0x4000u /* SWP_ASYNCWINDOWPOS */ : 0u));
     }
 
     /// <summary>Unsnap with the keyboard: floating size, centred on the zone it leaves.</summary>
