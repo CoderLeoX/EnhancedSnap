@@ -375,19 +375,27 @@ internal sealed unsafe class SnapEngine : IInputPolicy, IDisposable
         Win32.GetCursorPos(out var cursor);
         var session = new DragSession(hwnd, frame, new PointI(cursor.X, cursor.Y));
 
+        // WinEvent callbacks are asynchronous: the move loop may already have translated the window
+        // before MOVESIZESTART is handled. Capture the remembered size before detaching the group,
+        // and check the snapped dimensions rather than requiring the old screen coordinates.
+        if (settings.RestoreSizeOnUnsnap && !IsZoomed(hwnd)
+            && _tracker.TryGet(hwnd, out var record)
+            && UnsnapGeometry.CanRestore(frame, record.Frame, group is not null)
+            && _tracker.TryGetFloating(hwnd, out var floating))
+        {
+            session.OriginalFloating = floating;
+        }
+
         if (group is not null)
         {
             _groups.Leave(hwnd); // the frame closes around the remaining windows right away
         }
 
-        // Unsnap: give the window its floating size back right away, like Windows Snap does.
-        if (settings.RestoreSizeOnUnsnap && !IsZoomed(hwnd)
-            && _tracker.TryGet(hwnd, out var record) && SnapTracker.IsInPlace(record)
-            && _tracker.TryGetFloating(hwnd, out var floating))
+        if (session.OriginalFloating is { } saved)
         {
-            var (width, height) = ScaleFloating(hwnd, floating);
+            var (width, height) = ScaleFloating(hwnd, saved);
             WindowPlacer.RestoreFloatingSize(hwnd, width, height, session.StartCursor);
-            session.RestoredSize = (width, height);
+            Log.Debug($"Unsnap start 0x{hwnd:X}: restoring {width}x{height}");
         }
 
         _drag = session;
@@ -757,6 +765,7 @@ internal sealed unsafe class SnapEngine : IInputPolicy, IDisposable
             _resizing = 0;
             if (_tracker.TryGet(hwnd, out var resized) && !SnapTracker.IsInPlace(resized))
             {
+                _groups.Leave(hwnd);
                 _tracker.Remove(hwnd);
             }
 
@@ -788,6 +797,13 @@ internal sealed unsafe class SnapEngine : IInputPolicy, IDisposable
             return;
         }
 
+        // If the window is re-snapped, keep its pre-first-snap size even if a lifecycle event
+        // removed the tracker record during the drag.
+        if (drag.OriginalFloating is { } original)
+        {
+            _tracker.RememberFloating(hwnd, original);
+        }
+
         if (drag.ZonesActive && drag.Selection.Length > 0 && drag.Monitor is not null)
         {
             SnapInto(hwnd, drag.Monitor, drag.Monitor.Layout, drag.Selection, isFill: false, previousZones: null, assist: true);
@@ -807,16 +823,19 @@ internal sealed unsafe class SnapEngine : IInputPolicy, IDisposable
             return;
         }
 
-        if (_tracker.TryGet(hwnd, out _))
+        // Dropped outside any target: the system move loop can overwrite the early SetWindowPos.
+        // Use the drag's own snapshot, even if the tracking record was already removed.
+        if (drag.OriginalFloating is { } floating)
         {
-            // Dropped outside any target: floating again. Apply the size restore now if the move loop overrode it.
-            if (drag.RestoredSize is { } size && (Math.Abs(frame.Width - size.Width) > 2 || Math.Abs(frame.Height - size.Height) > 2))
+            var (width, height) = ScaleFloating(hwnd, floating);
+            if (Math.Abs(frame.Width - width) > 2 || Math.Abs(frame.Height - height) > 2)
             {
-                WindowPlacer.RestoreFloatingSize(hwnd, size.Width, size.Height, cursor);
+                WindowPlacer.RestoreFloatingSize(hwnd, width, height, cursor);
+                Log.Debug($"Unsnap end 0x{hwnd:X}: restoring {width}x{height}");
             }
-
-            _tracker.Remove(hwnd);
         }
+
+        _tracker.Remove(hwnd);
     }
 
     private void UpdateJointResize()
@@ -1828,7 +1847,7 @@ internal sealed unsafe class SnapEngine : IInputPolicy, IDisposable
 
         public PointI StartCursor { get; } = startCursor;
 
-        public (int Width, int Height)? RestoredSize { get; set; }
+        public FloatingSize? OriginalFloating { get; set; }
 
         public bool ZonesActive { get; set; }
 

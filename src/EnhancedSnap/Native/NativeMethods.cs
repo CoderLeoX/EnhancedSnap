@@ -44,6 +44,15 @@ internal struct WINDOWPLACEMENT
 }
 
 [StructLayout(LayoutKind.Sequential)]
+internal struct GUITHREADINFO
+{
+    public uint cbSize;
+    public uint flags;
+    public nint hwndActive, hwndFocus, hwndCapture, hwndMenuOwner, hwndMoveSize, hwndCaret;
+    public RECT rcCaret;
+}
+
+[StructLayout(LayoutKind.Sequential)]
 internal struct CURSORINFO
 {
     public uint cbSize;
@@ -408,6 +417,10 @@ internal static unsafe partial class NativeMethods
     [return: MarshalAs(UnmanagedType.Bool)]
     public static partial bool GetCursorInfo(ref CURSORINFO pci);
 
+    [LibraryImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool GetGUIThreadInfo(uint threadId, ref GUITHREADINFO info);
+
     [LibraryImport("user32.dll", EntryPoint = "LoadCursorW")]
     public static partial nint LoadCursor(nint hInstance, nint lpCursorName);
 
@@ -561,6 +574,15 @@ internal static unsafe partial class NativeMethods
         char* buffer = stackalloc char[256];
         int length = GetClassName(hwnd, buffer, 256);
         return length > 0 ? new string(buffer, 0, length) : string.Empty;
+    }
+
+    /// <summary>Does this exact window own the GUI thread's native move/size loop?</summary>
+    public static bool IsInNativeMoveSize(nint hwnd)
+    {
+        uint thread = Win32.GetWindowThreadProcessId(hwnd, out _);
+        var info = new GUITHREADINFO { cbSize = (uint)sizeof(GUITHREADINFO) };
+        return thread != 0 && GetGUIThreadInfo(thread, ref info)
+            && (info.flags & 0x00000002) != 0 && info.hwndMoveSize == hwnd;
     }
 
     public static bool IsKeyDown(int vk) => (GetAsyncKeyState(vk) & 0x8000) != 0;
