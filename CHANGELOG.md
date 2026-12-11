@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.3 (fork) — 2026-12-11
+
+- Larger top snap-bar previews: 104 effective pixels wide and at least 64 high on landscape displays; larger tab labels.
+- Optional automatic filling of empty snap-group zones during drag, enabled by default. Disable it in General without turning off the snap bar or Snap Assist.
+- Windows 11 x64 only; Windows 10 compatibility remains a separate preview.
+
 ## 1.1.0 — 2026-11-27
 
 - **Your own layouts in the snap layout menu** (suggestion00): the snap bar that opens when you drag a window to the

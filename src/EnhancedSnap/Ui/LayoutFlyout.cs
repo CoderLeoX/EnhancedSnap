@@ -43,11 +43,11 @@ internal sealed class LayoutFlyout : PopupWindow
     private const nuint TabTimerId = 1;
     private const nuint HideTimerId = 2;
     private const uint TabDwellFallbackMs = 300;
-    private const float BarCardWidthEpx = 72;
     private const float CardSpacingEpx = 13;
     private const float TabMinWidthEpx = 64;   // a tab is its name and 12 epx either side, at least this wide (建議值)
     private const float TabPaddingEpx = 12;
     private const float TabFallbackEpx = 96;   // when the name can't be measured
+    private const float BarTabFontEpx = 14;
     private const float TabHeightEpx = 40; // a touch target (Learn, guidelines for targeting: 7.5 mm, about 40 × 40 epx)
     private const float TabSpacingEpx = 4;
     private const float TabGapEpx = 4;
@@ -212,13 +212,14 @@ internal sealed class LayoutFlyout : PopupWindow
 
         float scale = (float)monitor.Display.Scale;
         var work = monitor.Display.WorkArea;
-        _cardSize = CardSize(BarCardWidthEpx * scale, Aspect(work), scale);
+        _cardSize = new Vector2(SnapBarCatalog.BarCardWidthEpx * scale,
+            MathF.Round((float)SnapBarCatalog.BarCardHeightEpx(Aspect(work)) * scale));
         float padding = 12 * scale;
         float paddingY = 12 * scale;
         float spacing = CardSpacingEpx * scale;
 
         // One size for every set, the widest and the tallest: switching sets moves nothing under the pointer.
-        _fit = SnapBarCatalog.FitColumns((work.Width / scale) - 32 - (2 * 12), BarCardWidthEpx, CardSpacingEpx);
+        _fit = SnapBarCatalog.FitColumns((work.Width / scale) - 32 - (2 * 12), SnapBarCatalog.BarCardWidthEpx, CardSpacingEpx);
         int columns = 1;
         int rows = 1;
         foreach (int count in _sets.Count > 0 ? _sets.Select(static s => s.Layouts.Count) : [_layouts.Count])
@@ -507,7 +508,7 @@ internal sealed class LayoutFlyout : PopupWindow
         _tabWidths = new float[_sets.Count > 1 ? _sets.Count : 0];
         for (int i = 0; i < _tabWidths.Length; i++)
         {
-            float text = _surfaces.MeasureWidth(Name(_sets[i].Set), MathF.Round(12 * scale), semibold: true) ?? (TabFallbackEpx - (2 * TabPaddingEpx)) * scale;
+            float text = _surfaces.MeasureWidth(Name(_sets[i].Set), MathF.Round((_bar ? BarTabFontEpx : 12) * scale), semibold: true) ?? (TabFallbackEpx - (2 * TabPaddingEpx)) * scale;
             _tabWidths[i] = MathF.Ceiling(MathF.Max(TabMinWidthEpx * scale, text + (2 * TabPaddingEpx * scale)));
         }
     }
@@ -689,8 +690,8 @@ internal sealed class LayoutFlyout : PopupWindow
             string name = Name(_sets[i].Set);
             int w = (int)labelSize.X;
             int h = (int)labelSize.Y;
-            var normal = AddSurfaceTo(_host, _surfaces.Text(name, w, h, Px(12), false, Theme.TextSecondary, TextAlign.Center), offset, labelSize);
-            var selected = AddSurfaceTo(_host, _surfaces.Text(name, w, h, Px(12), true, Theme.Text, TextAlign.Center), offset, labelSize);
+            var normal = AddSurfaceTo(_host, _surfaces.Text(name, w, h, Px(_bar ? BarTabFontEpx : 12), false, Theme.TextSecondary, TextAlign.Center), offset, labelSize);
+            var selected = AddSurfaceTo(_host, _surfaces.Text(name, w, h, Px(_bar ? BarTabFontEpx : 12), true, Theme.Text, TextAlign.Center), offset, labelSize);
             var rect = RectI.FromSize((int)offset.X, (int)offset.Y, (int)tabWidth, (int)tabHeight).Offset(_origin.X, _origin.Y);
             _tabs.Add(new Tab(rect, offset, tabWidth, shape, normal, selected));
             x += tabWidth + spacing;
