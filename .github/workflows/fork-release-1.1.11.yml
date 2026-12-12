@@ -1,0 +1,45 @@
+# Publish the exact Windows x64 binaries validated in the 1.1.11 preview run.
+# The original upstream release workflow remains unchanged.
+name: Publish fork 1.1.11
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/fork-release-1.1.11.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: fork-release-1.1.11
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.repository == 'CoderLeoX/EnhancedSnap' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verify source and tested artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(sed -n 's/.*<Version>\(.*\)<\/Version>.*/\1/p' Directory.Build.props)" = 1.1.11
+          tested=a9029a265c3206b4f3bcf65af0d0f860968d5821
+          git diff --exit-code "$tested" "$GITHUB_SHA" -- . ':!.github/workflows/github-update-preview.yml' ':!.github/workflows/fork-release-1.1.11.yml' ':!Directory.Build.props' ':!CHANGELOG.md' ':!docs/FORK-RELEASE-1.1.11.md' ':!PRIVACY.md'
+          test "$(gh api repos/"$GITHUB_REPOSITORY"/actions/runs/48773079661 --jq .head_sha)" = "$tested"
+          test "$(gh api repos/"$GITHUB_REPOSITORY"/actions/runs/48773079661 --jq .conclusion)" = success
+          gh run download 48773079661 --name EnhancedSnap-updater-preview-x64 --dir dist
+          (cd dist && sha256sum -c SHA256SUMS.txt)
+          test -f dist/EnhancedSnap-1.1.11-x64.msi
+          test -f dist/EnhancedSnap-1.1.11-x64-portable.zip
+      - name: Publish v1.1.11 on the verified main commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh release create v1.1.11 dist/EnhancedSnap-1.1.11-x64.msi dist/EnhancedSnap-1.1.11-x64-portable.zip dist/SHA256SUMS.txt --target "$GITHUB_SHA" --title "Enhanced Snap 1.1.11 (Windows 10/11 x64)" --notes-file docs/FORK-RELEASE-1.1.11.md --latest
+          gh release view v1.1.11 --json tagName,isDraft,isPrerelease,assets,url

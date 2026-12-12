@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.11 (fork) — 2026-12-12
+
+- In-app updates from this fork's latest stable GitHub Release: manual checks, optional automatic checking and notification, and optional automatic download. Manual-only is the default.
+- Applicable MSI downloads are size- and SHA-256-checked; installation requires user confirmation. Elevated engines only check and notify; portable and Store editions retain their own update routes. No silent installation of unsigned packages.
+- Unified UI copy in English, Simplified Chinese and Traditional Chinese for Windows 10 and 11; retain actual OS-specific visual limitations.
+- Refresh the project home pages, usage and privacy documentation, and link to the original upstream project separately from the fork's releases and feedback.
+- Retains the v1.1.10 compatibility and snapping fixes.
+
 ## 1.1.10 (fork) — 2026-12-11
 
 - Windows 10 x64 compatibility: platform baseline 1809 (build 17763), with native title bar, solid group/popup surfaces and system window corners on Windows 10.

@@ -1,6 +1,6 @@
 # Privacy policy
 
-**Enhanced Snap community fork** · effective 11 December 2026 (version 1.1.11)
+**Enhanced Snap community fork** · effective 12 December 2026 (version 1.1.11)
 
 Enhanced Snap is a window-management utility. Window management runs locally on your PC; the optional update feature connects to the public GitHub repository. Enhanced Snap does not collect, sell, or share personal information, and does not send window contents, settings, or diagnostic logs to a service.
 
