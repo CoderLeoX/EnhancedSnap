@@ -1,6 +1,6 @@
 <h1 align="center">Enhanced Snap · Community Fork</h1>
 
-<p align="center">Custom window layouts and even spacing for Windows 10 and 11.</p>
+<p align="center">Custom window layouts, snap groups, even spacing and optional in-app updates for Windows 10 and 11.</p>
 
 > **Unofficial community fork maintained by [CoderLeoX](https://github.com/CoderLeoX).** Original project: [VikaKumaChR/EnhancedSnap](https://github.com/VikaKumaChR/EnhancedSnap), created by VikaKumaChR and the upstream contributors. This fork is not an official upstream release and is not affiliated with or endorsed by the upstream maintainers or Microsoft. Original names and assets are retained for identification; their ownership is not claimed by this fork.
 
@@ -10,6 +10,7 @@
 
 ## Changes in this fork
 
+- **In-app updates (v1.1.11+):** check for the latest stable GitHub release, or opt in to automatic checking and downloads. MSI installation always requires confirmation.
 - **Optional gap filling:** turn off **Fill empty zones when dragging** in General to keep empty snap-group zones from capturing a dragged window.
 - **Larger top snap bar:** clearer 104 × 64 effective-pixel layout previews on typical landscape screens, larger tab labels, and DPI-aware scaling.
 - **System-following transparency:** on Windows 11, the top snap bar respects the Windows transparency setting. Windows 10 uses a solid background.
@@ -19,13 +20,7 @@
 
 ## Why
 
-Windows 11 rounds window corners, and apps such as Microsoft Edge now draw their own rounded, inset content
-frame. Windows Snap still tiles windows edge to edge and switches them to **square corners** while snapped,
-so a multi-window desktop ends up with doubled borders, square frames around rounded content, and no breathing
-room.
-
-Enhanced Snap snaps windows into zones **with Fluent spacing between them** and, on Windows 11, keeps window
-corners rounded using an overlay that follows Windows 11's materials and motion. Windows 10 uses solid surfaces and native corners.
+Windows Snap makes arranging windows easy, but its built-in layouts and spacing leave limited room for customization. Enhanced Snap keeps familiar drag-to-edge and drag-to-top gestures while adding custom layouts for different displays, gap control and snap groups. Windows 11 retains rounded corners and system-following effects; Windows 10 uses compatible system borders and solid surfaces.
 
 ## Replaces Windows Snap
 
@@ -59,7 +54,7 @@ The visual comparisons below describe Windows 11; Windows 10 uses the compatibil
 - **Live** – change the spacing or a layout and snapped windows re-flow at once; they stay in their zones when the
   resolution, taskbar or monitors change.
 - **Restore on unsnap** – drag a snapped window out and it gets its original size back.
-- **Light** – no timers or polling while idle, about 7 MB of memory.
+- **Lightweight by design** – snapping is event-driven. Optional automatic update checks run about once a day.
 - **Private** – no telemetry. Only the optional GitHub update feature connects to the network.
 - **Excluded apps**, **launch at sign-in**, **English / 繁體中文 / 简体中文**.
 
@@ -86,7 +81,15 @@ More in [code signing](docs/CODE_SIGNING.md).
 
 ## Updates
 
-In **Settings**, use **Check for updates** to find the latest stable release of this fork. Choose manual-only (default), automatic checking and notification, or checking and automatic download. MSI installations can download and verify the installer with SHA-256, then open the normal Windows Installer interface after you confirm. For security, an elevated engine checks and notifies but does not download or run installers; portable and Store installations use their own update routes. Releases are currently unsigned, so updates are never silently installed.
+In **Settings → Updates**, select **Check for updates** for the latest stable release of this fork, or choose a mode:
+
+| Mode | Behavior |
+| --- | --- |
+| Manual only (default) | No background update requests. Check whenever you want. |
+| Check and notify | Checks about once a day and notifies you if a newer version is available. |
+| Check and download | Also downloads the matching MSI in the background when running without administrator rights. |
+
+MSI downloads are size- and SHA-256-verified, and installation still requires your confirmation in Windows Installer. No silent installation of unsigned packages. An elevated engine only checks and notifies; portable users download a new ZIP from Releases, and the original Store edition updates through the Store.
 
 ## Quick start
 
