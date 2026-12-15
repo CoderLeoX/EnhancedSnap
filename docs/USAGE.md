@@ -34,13 +34,11 @@ In Settings, check for updates from this fork's GitHub Releases. Manual-only is 
 slides all the way down when the pointer reaches the top centre. Drop the window on a layout in it. Snap Assist then shows your
 other open windows: click one for each space left.
 
-**Pick your own layouts for the snap layout menu.** The snap bar and the flyout on the maximize button (and
-<kbd>Win</kbd> + <kbd>Z</kbd>) offer the same sets of layouts, named below them: **Default** (what Windows offers for
-the display; a display whose zones use another layout gets that one first),
-**Top and bottom** (top and bottom splits) and **Custom**, your own set of up to 12. Rest the pointer on a set's name
-to switch (in the flyout you can click it; while you drag, the mouse wheel switches too). The set you pick opens first
-in both next time. Set up your own in *Settings → Layouts → Snap layout menu*: add built-in or custom layouts,
-reorder them, or make a new one there.
+**Pick your own layouts for the snap layout menu.** The top snap bar shows all enabled layouts together, without
+category tabs. The maximize-button and <kbd>Win</kbd> + <kbd>Z</kbd> flyout still has **Default**, **Top and bottom**
+and **Custom** tabs. The preferred set appears first in the top gallery; duplicate layouts appear only once.
+In the flyout, rest the pointer on a set name or click it to switch. Set up your own in *Settings → Layouts →
+Snap layout menu*: add built-in or custom layouts, reorder them, or make a new one there.
 
 **Resize them together.** Point at the gap between two windows until a bar appears and the pointer turns into a
 resize arrow, then drag. Every window along that gap resizes with it. At the top or bottom of the screen you can grab
@@ -58,7 +56,7 @@ app's taskbar button and in <kbd>Alt</kbd> + <kbd>Tab</kbd>; pick it to bring al
 | Shortcut | Action |
 | --- | --- |
 | Drag to a side / corner / top | Half / quarter / rounded fill; near the top the snap bar peeks, the top centre opens it |
-| In the snap bar or the flyout: rest on a set's name (in the flyout, or click it; while dragging, or turn the mouse wheel) | Switch between Default, Top and bottom and your Custom set |
+| In the flyout, rest on or click a set's name | Switch between Default, Top and bottom and your Custom set; the top bar shows all enabled layouts directly |
 | Hover the maximize button, <kbd>Win</kbd> + <kbd>Z</kbd> | Snap layouts flyout, with the snap bar's sets |
 | Hover a gap inside a group, then drag when the resize arrow shows | Resize all adjoining windows together (each stops at its app's minimum size and at a quarter of the display's shorter side) |
 | Drag a window over a group's empty space | Join the group in that space |

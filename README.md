@@ -12,7 +12,7 @@
 
 - **In-app updates (v1.1.11+):** check for the latest stable GitHub release, or opt in to automatic checking and downloads. MSI installation always requires confirmation.
 - **Optional gap filling:** turn off **Fill empty zones when dragging** in General to keep empty snap-group zones from capturing a dragged window.
-- **Larger top snap bar:** clearer 104 × 64 effective-pixel layout previews on typical landscape screens, larger tab labels, and DPI-aware scaling.
+- **Larger top snap bar:** clearer 104 × 64 effective-pixel layout previews on typical landscape screens, a single gallery without category tabs, and DPI-aware scaling.
 - **System-following transparency:** on Windows 11, the top snap bar respects the Windows transparency setting. Windows 10 uses a solid background.
 - **Remember settings-window size:** resizing and reopening Settings preserves its last normal size.
 - **Natural unsnapping:** restore the pre-snap size during the same held drag; preserve the title-bar grip and avoid repeated resizing or flicker.
@@ -34,7 +34,7 @@ The visual comparisons below describe Windows 11; Windows 10 uses the compatibil
 | --- | --- |
 | Snap layouts on the maximize button and <kbd>Win</kbd> + <kbd>Z</kbd> | The same flyout, with Windows' layouts and **snap suggestions** in Windows' own look, plus a full-size preview of the zone you point at; **the same sets as the snap bar** |
 | Drag to a side, a corner or the top; the snap bar | The same gestures, and windows **keep their rounded corners and spacing**; near the top the snap bar peeks, and slides all the way down when the pointer reaches the top centre |
-| The snap bar always offers the same few layouts | **Your own layouts in the snap layout menu**: Default, Top and bottom and a Custom set of up to 12; rest the pointer on a set's name to switch, or turn the wheel while you drag |
+| The snap bar always offers the same few layouts | **Your own layouts in the snap layout menu**: Default, Top and bottom and a Custom set of up to 12; all enabled layouts appear directly in the top bar, preferred set first. The maximize-button flyout retains tabs |
 | Snap Assist | Live thumbnails in the remaining zones; mouse or keyboard |
 | Snap groups in taskbar previews, <kbd>Alt</kbd> + <kbd>Tab</kbd> and Task View | The same **Group \| …** entries — peek from the taskbar, click to bring the group back, **X closes all its windows** — listed first when you switch from one of its windows |
 | A group's empty zone stays empty until Snap Assist runs again | **Drag any window into the empty space** to join the group (optional; disable in General) |

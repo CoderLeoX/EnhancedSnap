@@ -110,6 +110,32 @@ public class SnapBarCatalogTests
         Assert.Equal(0, SnapBarCatalog.IndexOf(groups, SnapBarSet.Custom)); // empty custom set: not offered
     }
 
+    [Fact]
+    public void Drag_bar_is_one_gallery_with_preferred_layouts_first_and_no_duplicates()
+    {
+        var settings = new AppSettings();
+        settings.SnapBarLayouts.CustomLayoutIds = [LayoutCatalog.Quarters, LayoutCatalog.MainStack, LayoutCatalog.Rows];
+        var groups = SnapBarCatalog.Groups(settings, 1920, 1032, 1.5);
+
+        var gallery = Assert.Single(SnapBarCatalog.ForDragBar(groups, SnapBarCatalog.IndexOf(groups, SnapBarSet.Custom)));
+        Assert.Equal(SnapBarSet.Custom, gallery.Set);
+        Assert.Equal([LayoutCatalog.Quarters, LayoutCatalog.MainStack, LayoutCatalog.Rows, LayoutCatalog.Halves,
+            LayoutCatalog.LeftTwoThirds, LayoutCatalog.HalfStack, LayoutCatalog.TopTwoThirds,
+            LayoutCatalog.TopMain, LayoutCatalog.ThreeRows], Ids(gallery.Layouts));
+        Assert.Equal(3, groups.Count); // maximize / Win+Z remains tabbed
+    }
+
+    [Fact]
+    public void Drag_bar_respects_disabled_horizontal_and_handles_empty_or_invalid_preferences()
+    {
+        var settings = new AppSettings();
+        settings.SnapBarLayouts.ShowHorizontal = false;
+        var groups = SnapBarCatalog.Groups(settings, 1920, 1032, 1.5);
+        var gallery = Assert.Single(SnapBarCatalog.ForDragBar(groups, 42));
+        Assert.Equal(Ids(groups[0].Layouts), Ids(gallery.Layouts));
+        Assert.Empty(SnapBarCatalog.ForDragBar([], 0));
+    }
+
     [Theory]
     [InlineData(4, 6, 4, 1)]
     [InlineData(6, 6, 6, 1)]

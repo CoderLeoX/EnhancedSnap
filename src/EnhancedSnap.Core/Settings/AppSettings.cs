@@ -245,7 +245,7 @@ public sealed class AppSettings
 
 /// <summary>
 /// The snap bar's pop down (drag a window to the top of the screen, suggestion00): it offers the classic set (default
-/// snap), the horizontal set and the user's custom set as tabs. Stored as layout ids; every layout is fractions of
+/// snap), the horizontal set and the user's custom set together, with tabs in the maximize flyout. Stored as layout ids; every layout is fractions of
 /// the work area (custom ones as relative track weights), never pixels, so a set fits any display, DPI or
 /// orientation.
 /// </summary>
@@ -254,13 +254,13 @@ public sealed class SnapBarSettings
     /// <summary>Most layouts in the custom set: two rows of six.</summary>
     public const int MaxCustomLayouts = 12;
 
-    /// <summary>The set the pop down opens with. One picked during a drag is kept until the engine restarts.</summary>
+    /// <summary>The group shown first in the top gallery and selected by default in the flyout.</summary>
     public SnapBarSet StartSet { get; set; } = SnapBarSet.Classic;
 
     /// <summary>Offer the horizontal set.</summary>
     public bool ShowHorizontal { get; set; } = true;
 
-    /// <summary>The custom set: built-in or custom layout ids, in order. Empty: the pop down has no custom tab.</summary>
+    /// <summary>The custom set: built-in or custom layout ids, in order. Empty: no custom group is included.</summary>
     public List<string> CustomLayoutIds { get; set; } = [];
 
     /// <summary>Drops ids of layouts that don't exist (any more), duplicates and anything past the limit.</summary>

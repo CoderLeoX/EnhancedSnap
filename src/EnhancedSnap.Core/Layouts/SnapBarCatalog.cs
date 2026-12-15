@@ -84,6 +84,27 @@ public static class SnapBarCatalog
         return groups;
     }
 
+    /// <summary>
+    /// Drag-to-top shows one gallery, with the preferred set first and every other enabled layout afterwards.
+    /// Deduplicate by ID so a built-in added to the custom list only appears once. The maximize/Win + Z flyout
+    /// still uses Groups directly and keeps its tabs. The single group also disables wheel-based tab switching.
+    /// </summary>
+    public static IReadOnlyList<SnapBarGroup> ForDragBar(IReadOnlyList<SnapBarGroup> groups, int preferred)
+    {
+        if (groups.Count == 0)
+        {
+            return groups;
+        }
+
+        preferred = Math.Clamp(preferred, 0, groups.Count - 1);
+        var first = groups[preferred];
+        var layouts = first.Layouts
+            .Concat(groups.Where((_, i) => i != preferred).SelectMany(static g => g.Layouts))
+            .DistinctBy(static l => l.Id, StringComparer.OrdinalIgnoreCase)
+            .ToList();
+        return [new SnapBarGroup(first.Set, layouts)];
+    }
+
     /// <summary>The tab to open: the wanted set when it is offered, else the classic set (the first).</summary>
     public static int IndexOf(IReadOnlyList<SnapBarGroup> groups, SnapBarSet wanted)
     {
