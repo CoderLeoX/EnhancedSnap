@@ -1,0 +1,60 @@
+# Publish the exact Windows x64 binaries validated in the 1.1.15 candidate run.
+name: Publish fork 1.1.15
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/fork-release-1.1.15.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: fork-release-1.1.15
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.repository == 'CoderLeoX/EnhancedSnap' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verify source and tested artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(sed -n 's/.*<Version>\(.*\)<\/Version>.*/\1/p' Directory.Build.props)" = 1.1.15
+          tested=07e7853e702d00a6fa95cc0f01c81e870c28bd11
+          git diff --exit-code "$tested" "$GITHUB_SHA" -- . ':!.github/workflows/in-app-update-preview.yml' ':!.github/workflows/fork-release-1.1.15.yml'
+          test "$(gh api repos/"$GITHUB_REPOSITORY"/actions/runs/49478445752 --jq .head_sha)" = "$tested"
+          test "$(gh api repos/"$GITHUB_REPOSITORY"/actions/runs/49478445752 --jq .conclusion)" = success
+          gh run download 49478445752 --name EnhancedSnap-1.1.15-x64 --dir dist
+          (cd dist && sha256sum -c SHA256SUMS.txt)
+          test -f dist/EnhancedSnap-1.1.15-x64.msi
+          test -f dist/EnhancedSnap-1.1.15-x64-portable.zip
+      - name: Publish v1.1.15 on the verified main commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh release create v1.1.15 dist/EnhancedSnap-1.1.15-x64.msi dist/EnhancedSnap-1.1.15-x64-portable.zip dist/SHA256SUMS.txt --target "$GITHUB_SHA" --title "Enhanced Snap 1.1.15 (Windows 10/11 x64)" --notes-file docs/FORK-RELEASE-1.1.15.md --latest
+          gh release view v1.1.15 --json tagName,isDraft,isPrerelease,assets,url
+      - name: Clean up fully merged preview branches
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          for entry in 'feature/in-app-update-flow:07e7853e702d00a6fa95cc0f01c81e870c28bd11' 'feature/unified-snap-bar:8b7598e556d338167404dcd44e345475e354b578'; do
+            branch="${entry%%:*}"
+            expected="${entry#*:}"
+            actual="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/$branch" --jq .object.sha 2>/dev/null || true)"
+            if [[ "$actual" == "$expected" ]] && git merge-base --is-ancestor "$expected" "$GITHUB_SHA"; then
+              gh api --method DELETE "repos/$GITHUB_REPOSITORY/git/refs/heads/$branch" && echo "Deleted merged branch $branch" || echo "::warning::Could not delete $branch"
+            else
+              echo "Skipped missing or changed branch $branch"
+            fi
+          done
