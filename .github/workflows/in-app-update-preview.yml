@@ -13,14 +13,14 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 10.0.x
-      - name: Build updater test MSI against existing stable 1.1.14
+      - name: Build and test release candidate
         shell: pwsh
-        run: ./build.ps1 -Version 1.1.13 -SkipMsix
+        run: ./build.ps1 -Version 1.1.15 -SkipMsix
       - uses: actions/upload-artifact@v4
         with:
-          name: EnhancedSnap-1.1.13-updater-test-x64
+          name: EnhancedSnap-1.1.15-x64
           path: |
-            artifacts/dist/EnhancedSnap-1.1.13-x64.msi
-            artifacts/dist/EnhancedSnap-1.1.13-x64-portable.zip
+            artifacts/dist/EnhancedSnap-1.1.15-x64.msi
+            artifacts/dist/EnhancedSnap-1.1.15-x64-portable.zip
             artifacts/dist/SHA256SUMS.txt
           if-no-files-found: error

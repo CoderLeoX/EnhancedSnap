@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.15 (fork) — 2026-12-15
+
+- In-app "Download and install" works when the Settings process runs with administrator rights, including systems with UAC disabled. Explicit elevated updates use an administrator-and-SYSTEM-only cache under Program Files; elevated background checks still only notify.
+- Show download progress and a clear fallback release link; improve recognition of per-user MSI installations.
+- Preserve SHA-256 and size verification, Internet-zone marking, the normal installer confirmation, Windows 10/11 compatibility, and the layout improvements from 1.1.14.
+
 ## 1.1.14 (fork) — 2026-12-15
 
 - Unified drag-to-top gallery: no Default, Top and bottom or Custom tabs; all enabled layouts appear directly, with duplicates removed and the preferred group first.
