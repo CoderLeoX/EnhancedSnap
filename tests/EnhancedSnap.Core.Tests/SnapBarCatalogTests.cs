@@ -153,6 +153,39 @@ public class SnapBarCatalogTests
     }
 
     [Fact]
+    public void Disabling_the_preferred_group_selects_only_an_enabled_group()
+    {
+        var settings = new AppSettings();
+        settings.SnapBarLayouts.CustomLayoutIds = [LayoutCatalog.MainStack];
+        settings.SnapBarLayouts.ShowClassic = false;
+        settings.Normalize();
+        Assert.Equal([SnapBarSet.Horizontal, SnapBarSet.Custom], SnapBarCatalog.AvailableSets(settings));
+        Assert.Equal(SnapBarSet.Horizontal, settings.SnapBarLayouts.StartSet);
+        settings.SnapBarLayouts.ShowHorizontal = false;
+        settings.Normalize();
+        Assert.Equal(SnapBarSet.Custom, settings.SnapBarLayouts.StartSet);
+        Assert.Equal([SnapBarSet.Custom], SnapBarCatalog.AvailableSets(settings));
+        settings.SnapBarLayouts.ShowClassic = true;
+        settings.Normalize();
+        Assert.Equal(SnapBarSet.Custom, settings.SnapBarLayouts.StartSet); // don't jump back
+    }
+
+    [Fact]
+    public void Removing_the_last_custom_item_restores_default_in_settings_and_menu()
+    {
+        var settings = new AppSettings();
+        settings.SnapBarLayouts.StartSet = SnapBarSet.Custom;
+        settings.SnapBarLayouts.ShowClassic = settings.SnapBarLayouts.ShowHorizontal = false;
+        settings.SnapBarLayouts.CustomLayoutIds = ["missing", LayoutCatalog.Full];
+        settings.Normalize();
+        Assert.True(settings.SnapBarLayouts.ShowClassic);
+        Assert.False(settings.SnapBarLayouts.ShowHorizontal);
+        Assert.Equal(SnapBarSet.Classic, settings.SnapBarLayouts.StartSet);
+        Assert.Equal([SnapBarSet.Classic], SnapBarCatalog.AvailableSets(settings));
+        Assert.Equal(SnapBarSet.Classic, Assert.Single(SnapBarCatalog.Groups(settings, 1920, 1080, 1)).Set);
+    }
+
+    [Fact]
     public void Drag_bar_respects_disabled_horizontal_and_handles_empty_or_invalid_preferences()
     {
         var settings = new AppSettings();

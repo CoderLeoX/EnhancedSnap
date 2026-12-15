@@ -281,6 +281,25 @@ public sealed class SnapBarSettings
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .Take(MaxCustomLayouts)
             .ToList();
+
+        // Keep the saved state and the visible menu consistent. If deleting the final custom layout
+        // leaves no enabled group, restore Default rather than secretly showing a disabled group.
+        if (!ShowClassic && !ShowHorizontal && CustomLayoutIds.Count == 0)
+        {
+            ShowClassic = true;
+        }
+
+        bool preferredAvailable = StartSet switch
+        {
+            SnapBarSet.Classic => ShowClassic,
+            SnapBarSet.Horizontal => ShowHorizontal,
+            SnapBarSet.Custom => CustomLayoutIds.Count > 0,
+            _ => false,
+        };
+        if (!preferredAvailable)
+        {
+            StartSet = ShowClassic ? SnapBarSet.Classic : ShowHorizontal ? SnapBarSet.Horizontal : SnapBarSet.Custom;
+        }
     }
 }
 

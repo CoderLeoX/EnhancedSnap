@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.14 (fork) — 2026-12-15
+
+- Unified drag-to-top gallery: no Default, Top and bottom or Custom tabs; all enabled layouts appear directly, with duplicates removed and the preferred group first.
+- Independent Default and Top and bottom switches; custom-only mode is supported. The preference selector appears only when multiple groups are available and lists only available groups.
+- Avoid empty menus: keep at least one group, and restore Default if the last custom layout is removed with the built-in groups disabled. Existing settings, Windows 10/11 support and GitHub updating are retained.
+
 ## 1.1.11 (fork) — 2026-12-12
 
 - In-app updates from this fork's latest stable GitHub Release: manual checks, optional automatic checking and notification, and optional automatic download. Manual-only is the default.

@@ -38,7 +38,7 @@ other open windows: click one for each space left.
 category tabs. The maximize-button and <kbd>Win</kbd> + <kbd>Z</kbd> flyout still has **Default**, **Top and bottom**
 and **Custom** tabs. The preferred set appears first in the top gallery; duplicate layouts appear only once.
 In the flyout, rest the pointer on a set name or click it to switch. Set up your own in *Settings → Layouts →
-Snap layout menu*: turn off Default and Top and bottom to show only your chosen custom group, add built-in or custom layouts, reorder them, or create a new one. If no group offers a layout, Default is used as a fallback.
+Snap layout menu*: turn off Default and Top and bottom to show only your chosen custom group, add built-in or custom layouts, reorder them, or create a new one. The priority selector appears only when more than one group is available. The last enabled built-in group cannot be turned off; deleting the last custom layout with both built-in groups off restores Default in the settings.
 
 **Resize them together.** Point at the gap between two windows until a bar appears and the pointer turns into a
 resize arrow, then drag. Every window along that gap resizes with it. At the top or bottom of the screen you can grab

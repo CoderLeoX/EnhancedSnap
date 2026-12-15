@@ -174,7 +174,8 @@ internal sealed unsafe class SnapEngine : IInputPolicy, IDisposable
     {
         var previous = _settings;
         Volatile.Write(ref _settings, settings);
-        if (previous.SnapBarLayouts.StartSet != settings.SnapBarLayouts.StartSet)
+        if (previous.SnapBarLayouts.StartSet != settings.SnapBarLayouts.StartSet
+            || !SnapBarCatalog.AvailableSets(settings).Contains(_snapBarSet))
         {
             _snapBarSet = settings.SnapBarLayouts.StartSet;
         }

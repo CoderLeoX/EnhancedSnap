@@ -69,28 +69,34 @@ public static class SnapBarCatalog
     /// </summary>
     public static List<SnapBarGroup> Groups(AppSettings settings, int workWidth, int workHeight, double scale, LayoutDefinition? monitorLayout = null)
     {
-        var groups = new List<SnapBarGroup>();
+        return [.. AvailableSets(settings).Select(set => new SnapBarGroup(set, set switch
+        {
+            SnapBarSet.Classic => Classic(workWidth, workHeight, scale, monitorLayout),
+            SnapBarSet.Horizontal => Horizontal,
+            _ => Custom(settings),
+        }))];
+    }
+
+    /// <summary>Only groups actually available for both layout menus, in the same order.</summary>
+    public static IReadOnlyList<SnapBarSet> AvailableSets(AppSettings settings)
+    {
+        var groups = new List<SnapBarSet>();
         if (settings.SnapBarLayouts.ShowClassic)
         {
-            groups.Add(new SnapBarGroup(SnapBarSet.Classic, Classic(workWidth, workHeight, scale, monitorLayout)));
+            groups.Add(SnapBarSet.Classic);
         }
-
         if (settings.SnapBarLayouts.ShowHorizontal)
         {
-            groups.Add(new SnapBarGroup(SnapBarSet.Horizontal, Horizontal));
+            groups.Add(SnapBarSet.Horizontal);
         }
-
-        var custom = Custom(settings);
-        if (custom.Count > 0)
+        if (Custom(settings).Count > 0)
         {
-            groups.Add(new SnapBarGroup(SnapBarSet.Custom, custom));
+            groups.Add(SnapBarSet.Custom);
         }
-
         if (groups.Count == 0)
         {
-            groups.Add(new SnapBarGroup(SnapBarSet.Classic, Classic(workWidth, workHeight, scale, monitorLayout)));
+            groups.Add(SnapBarSet.Classic);
         }
-
         return groups;
     }
 
