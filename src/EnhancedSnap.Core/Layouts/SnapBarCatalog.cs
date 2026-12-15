@@ -64,12 +64,17 @@ public static class SnapBarCatalog
             .Take(SnapBarSettings.MaxCustomLayouts)];
 
     /// <summary>
-    /// The sets the pop down offers, in tab order: the classic set always, the horizontal set unless it is turned off,
-    /// the custom set once it has a layout.
+    /// The enabled groups, in tab order: default and horizontal when enabled, custom when it has a layout.
+    /// Fall back to default only if all groups are unavailable, so the user never opens an empty menu.
     /// </summary>
     public static List<SnapBarGroup> Groups(AppSettings settings, int workWidth, int workHeight, double scale, LayoutDefinition? monitorLayout = null)
     {
-        var groups = new List<SnapBarGroup> { new(SnapBarSet.Classic, Classic(workWidth, workHeight, scale, monitorLayout)) };
+        var groups = new List<SnapBarGroup>();
+        if (settings.SnapBarLayouts.ShowClassic)
+        {
+            groups.Add(new SnapBarGroup(SnapBarSet.Classic, Classic(workWidth, workHeight, scale, monitorLayout)));
+        }
+
         if (settings.SnapBarLayouts.ShowHorizontal)
         {
             groups.Add(new SnapBarGroup(SnapBarSet.Horizontal, Horizontal));
@@ -79,6 +84,11 @@ public static class SnapBarCatalog
         if (custom.Count > 0)
         {
             groups.Add(new SnapBarGroup(SnapBarSet.Custom, custom));
+        }
+
+        if (groups.Count == 0)
+        {
+            groups.Add(new SnapBarGroup(SnapBarSet.Classic, Classic(workWidth, workHeight, scale, monitorLayout)));
         }
 
         return groups;
@@ -105,7 +115,7 @@ public static class SnapBarCatalog
         return [new SnapBarGroup(first.Set, layouts)];
     }
 
-    /// <summary>The tab to open: the wanted set when it is offered, else the classic set (the first).</summary>
+    /// <summary>The tab to open: the wanted group when offered, otherwise the first available group.</summary>
     public static int IndexOf(IReadOnlyList<SnapBarGroup> groups, SnapBarSet wanted)
     {
         for (int i = 0; i < groups.Count; i++)

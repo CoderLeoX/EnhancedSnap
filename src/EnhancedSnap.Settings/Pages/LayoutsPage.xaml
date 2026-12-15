@@ -52,7 +52,14 @@
                 </ComboBox>
             </toolkit:SettingsCard>
             <toolkit:SettingsCard x:Name="ClassicSetCard" Description="{x:Bind S.SnapBar_ClassicDesc}" Header="{x:Bind S.SnapBar_Classic}">
-                <StackPanel x:Name="ClassicPreviews" Orientation="Horizontal" Spacing="6" />
+                <StackPanel Orientation="Horizontal" Spacing="16">
+                    <StackPanel x:Name="ClassicPreviews" VerticalAlignment="Center" Orientation="Horizontal" Spacing="6" />
+                    <ToggleSwitch
+                        AutomationProperties.Name="{x:Bind S.SnapBar_Classic}"
+                        IsOn="{x:Bind Vm.SnapBarShowClassic, Mode=TwoWay}"
+                        OffContent="{x:Bind S.Toggle_Off}"
+                        OnContent="{x:Bind S.Toggle_On}" />
+                </StackPanel>
             </toolkit:SettingsCard>
             <toolkit:SettingsCard x:Name="HorizontalSetCard" Description="{x:Bind S.SnapBar_HorizontalDesc}" Header="{x:Bind S.SnapBar_Horizontal}">
                 <StackPanel Orientation="Horizontal" Spacing="16">

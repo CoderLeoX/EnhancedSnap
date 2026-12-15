@@ -80,6 +80,12 @@ public sealed partial class SettingsViewModel : INotifyPropertyChanged
         set => Set((int)_settings.SnapBarLayouts.StartSet, value, v => _settings.SnapBarLayouts.StartSet = (SnapBarSet)Math.Clamp(v, 0, 2));
     }
 
+    public bool SnapBarShowClassic
+    {
+        get => _settings.SnapBarLayouts.ShowClassic;
+        set => Set(_settings.SnapBarLayouts.ShowClassic, value, v => _settings.SnapBarLayouts.ShowClassic = v);
+    }
+
     public bool SnapBarShowHorizontal
     {
         get => _settings.SnapBarLayouts.ShowHorizontal;

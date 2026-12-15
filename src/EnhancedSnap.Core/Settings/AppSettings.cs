@@ -257,6 +257,9 @@ public sealed class SnapBarSettings
     /// <summary>The group shown first in the top gallery and selected by default in the flyout.</summary>
     public SnapBarSet StartSet { get; set; } = SnapBarSet.Classic;
 
+    /// <summary>Offer the default set; older configurations retain it unless explicitly disabled.</summary>
+    public bool ShowClassic { get; set; } = true;
+
     /// <summary>Offer the horizontal set.</summary>
     public bool ShowHorizontal { get; set; } = true;
 
