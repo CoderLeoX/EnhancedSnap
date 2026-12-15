@@ -26,7 +26,7 @@ code and the Windows App SDK is bundled.
 
 ## Update the app
 
-In Settings, check for updates from this fork's GitHub Releases. Manual-only is the default; you may enable automatic checks and notifications, or automatic checks and downloads. For MSI installations, the downloaded package is checked against the published SHA-256 and re-checked before opening the Windows Installer with your confirmation. An elevated engine only checks and notifies. Portable users can open the release and download a fresh ZIP; the original Store edition updates through Microsoft Store. The packages are unsigned; the app does not bypass Windows security prompts or perform unattended installation.
+In Settings, check for updates from this fork's GitHub Releases. Manual-only is the default; you may enable automatic checks and notifications, or automatic checks and downloads. For MSI installations, the downloaded package is checked against the published SHA-256 and re-checked before opening the Windows Installer with your confirmation. An elevated engine only checks and notifies. An explicit Download and install action in an elevated Settings process uses an administrator-only cache, rather than a user-writable MSI. Portable users can open the release and download a fresh ZIP; the original Store edition updates through Microsoft Store. The packages are unsigned; the app does not bypass Windows security prompts or perform unattended installation.
 
 ## The basics
 

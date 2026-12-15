@@ -13,14 +13,17 @@ public sealed record UpdateRelease(Version Version, Uri ReleaseUrl, ReleaseAsset
 
 public sealed class PreparedInstaller
 {
-    internal PreparedInstaller(string path, byte[] hash, long size) => (Path, _hash, _size) = (path, hash, size);
+    internal PreparedInstaller(string path, byte[] hash, long size, bool protectedCache = false) =>
+        (Path, _hash, _size, _protectedCache) = (path, hash, size, protectedCache);
     public string Path { get; }
     private readonly byte[] _hash;
     private readonly long _size;
+    private readonly bool _protectedCache;
 
     /// <summary>Verify again on the actual file and keep a read-lock until Windows accepts the launch.</summary>
     public async Task<FileStream> OpenVerifiedAsync(CancellationToken token)
     {
+        if (_protectedCache) ProtectedUpdateCache.ValidateFile(Path);
         var stream = new FileStream(Path, FileMode.Open, FileAccess.Read, FileShare.Read, 81920, useAsync: true);
         try
         {
@@ -52,7 +55,7 @@ public static class GitHubUpdates
         Timeout = Timeout.InfiniteTimeSpan,
     };
 
-    /// <summary>The updater must never write or launch user-writable MSI files with an elevated token.</summary>
+    /// <summary>Detect elevated settings/engine processes. Only explicitly requested updates may use the protected cache.</summary>
     public static bool IsElevated
     {
         get
@@ -77,10 +80,25 @@ public static class GitHubUpdates
             try
             {
                 using var registry = Registry.CurrentUser.OpenSubKey(@"Software\EnhancedSnap");
-                if (registry?.GetValue("InstallFolder") is not string folder || !Path.IsPathFullyQualified(folder)) return false;
-                return string.Equals(Path.TrimEndingDirectorySeparator(Path.GetFullPath(folder)),
-                    Path.TrimEndingDirectorySeparator(Path.GetFullPath(AppInfo.BaseDirectory)), StringComparison.OrdinalIgnoreCase)
-                    && File.Exists(AppInfo.EngineExePath);
+                if (registry?.GetValue("InstallFolder") is string folder && Path.IsPathFullyQualified(folder))
+                    return SameInstallFolder(folder, AppInfo.BaseDirectory) && File.Exists(AppInfo.EngineExePath);
+
+                // Older/broken MSI registrations may have lost the custom marker. Do not mistake an arbitrary
+                // portable copy for an MSI: require the normal per-user install path AND its Windows Installer entry.
+                string defaultFolder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                    "Programs", AppInfo.ProductName);
+                if (!SameInstallFolder(defaultFolder, AppInfo.BaseDirectory) || !File.Exists(AppInfo.EngineExePath)) return false;
+
+                using var uninstall = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Uninstall");
+                foreach (string key in uninstall?.GetSubKeyNames() ?? [])
+                {
+                    using var product = uninstall!.OpenSubKey(key);
+                    if (product?.GetValue("WindowsInstaller") is int flag && flag == 1
+                        && string.Equals(product.GetValue("DisplayName") as string, AppInfo.ProductName, StringComparison.OrdinalIgnoreCase)
+                        && string.Equals(product.GetValue("DisplayVersion") as string, AppInfo.Version, StringComparison.OrdinalIgnoreCase))
+                        return true;
+                }
+                return false;
             }
             catch (Exception ex) when (ex is ArgumentException or IOException or UnauthorizedAccessException or System.Security.SecurityException)
             {
@@ -88,6 +106,13 @@ public static class GitHubUpdates
             }
         }
     }
+
+    internal static bool SameInstallFolder(string left, string right) =>
+        Path.IsPathFullyQualified(left) && Path.IsPathFullyQualified(right)
+            && string.Equals(Path.TrimEndingDirectorySeparator(Path.GetFullPath(left)),
+            Path.TrimEndingDirectorySeparator(Path.GetFullPath(right)), StringComparison.OrdinalIgnoreCase);
+
+    internal static bool DownloadAllowed(bool elevated, bool interactive) => !elevated || interactive;
 
     public static async Task<UpdateRelease?> CheckAsync(CancellationToken cancellationToken)
     {
@@ -192,9 +217,11 @@ public static class GitHubUpdates
     }
 
     /// <summary>Download and verify but never execute the installer. Checksum is integrity, not publisher identity.</summary>
-    public static async Task<PreparedInstaller> DownloadInstallerAsync(UpdateRelease release, CancellationToken cancellationToken)
+    public static async Task<PreparedInstaller> DownloadInstallerAsync(UpdateRelease release, CancellationToken cancellationToken,
+        bool interactive = false, IProgress<int>? progress = null)
     {
-        if (IsElevated || !IsMsiInstall || release.Installer is not { } asset || release.Checksums is not { } checksums
+        bool elevated = IsElevated;
+        if (!DownloadAllowed(elevated, interactive) || !IsMsiInstall || release.Installer is not { } asset || release.Checksums is not { } checksums
             || !TryVersion(AppInfo.Version, out var installed) || release.Version <= installed)
             throw new InvalidOperationException("An applicable MSI update is not available.");
 
@@ -221,14 +248,22 @@ public static class GitHubUpdates
         using var reader = new StreamReader(checksumsStream);
         var expected = ParseChecksum(await reader.ReadToEndAsync(token).ConfigureAwait(false), asset.Name);
 
-        string dir = Path.Combine(AppInfo.DataDirectory, "Updates");
-        Directory.CreateDirectory(dir);
+        // Never elevate a user-writable download. Elevated manual updates get their own administrator-only
+        // Program Files directory; automatic elevated updates fail the guard above before any writes.
+        string dir = elevated ? ProtectedUpdateCache.OpenDirectory() : Path.Combine(AppInfo.DataDirectory, "Updates");
+        if (!elevated) Directory.CreateDirectory(dir);
+        progress?.Report(0);
         // Include the verified digest in the filename; simultaneous downloads cannot replace a different hash.
         string file = Path.Combine(dir, $"{Convert.ToHexString(expected)}-{asset.Name}");
-        if (File.Exists(file) && await IsVerifiedAsync(file, expected, asset.Size, token).ConfigureAwait(false))
+        if (File.Exists(file))
         {
-            await MarkInternetFileAsync(file, token).ConfigureAwait(false);
-            return new PreparedInstaller(file, expected, asset.Size);
+            if (elevated) ProtectedUpdateCache.ValidateFile(file);
+            if (await IsVerifiedAsync(file, expected, asset.Size, token).ConfigureAwait(false))
+            {
+                await MarkInternetFileAsync(file, token).ConfigureAwait(false);
+                progress?.Report(100);
+                return new PreparedInstaller(file, expected, asset.Size, elevated);
+            }
         }
 
         string temporary = Path.Combine(dir, $"{Guid.NewGuid():N}.part");
@@ -238,13 +273,17 @@ public static class GitHubUpdates
             if (response.Content.Headers.ContentLength is long length && length != asset.Size)
                 throw new InvalidDataException("Installer size did not match.");
             await using (var input = await response.Content.ReadAsStreamAsync(token).ConfigureAwait(false))
-            await using (var output = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None, 81920, useAsync: true))
-                await CopyBoundedAsync(input, output, asset.Size, token).ConfigureAwait(false);
+            await using (var output = elevated ? ProtectedUpdateCache.CreateFile(temporary)
+                : new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None, 81920, useAsync: true))
+                await CopyBoundedAsync(input, output, asset.Size, token, progress).ConfigureAwait(false);
+            if (elevated) ProtectedUpdateCache.ValidateFile(temporary);
             if (!await IsVerifiedAsync(temporary, expected, asset.Size, token).ConfigureAwait(false))
                 throw new InvalidDataException("Installer SHA-256 or length did not match.");
             await MarkInternetFileAsync(temporary, token).ConfigureAwait(false);
             File.Move(temporary, file, overwrite: true);
-            return new PreparedInstaller(file, expected, asset.Size);
+            if (elevated) ProtectedUpdateCache.ValidateFile(file);
+            progress?.Report(100);
+            return new PreparedInstaller(file, expected, asset.Size, elevated);
         }
         finally
         {
@@ -281,10 +320,11 @@ public static class GitHubUpdates
         }
     }
 
-    private static async Task CopyBoundedAsync(Stream input, Stream output, long maximum, CancellationToken token)
+    private static async Task CopyBoundedAsync(Stream input, Stream output, long maximum, CancellationToken token, IProgress<int>? progress = null)
     {
         byte[] buffer = new byte[81920];
         long count = 0;
+        int lastPercent = 0;
         while (true)
         {
             int read = await input.ReadAsync(buffer, token).ConfigureAwait(false);
@@ -292,6 +332,13 @@ public static class GitHubUpdates
             count += read;
             if (count > maximum) throw new InvalidDataException("Download exceeds its expected size.");
             await output.WriteAsync(buffer.AsMemory(0, read), token).ConfigureAwait(false);
+            // Reserve 100% for the verified installer; avoid spamming UI with each chunk.
+            int percent = (int)Math.Min(99, count * 100 / maximum);
+            if (progress is not null && percent != lastPercent)
+            {
+                lastPercent = percent;
+                progress.Report(percent);
+            }
         }
     }
 

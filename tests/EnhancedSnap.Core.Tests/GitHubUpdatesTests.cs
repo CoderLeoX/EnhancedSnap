@@ -1,3 +1,5 @@
+using System.Security.AccessControl;
+using System.Security.Principal;
 using System.Text.Json;
 using System.Security.Cryptography;
 using System.Text;
@@ -96,6 +98,58 @@ public class GitHubUpdatesTests
         {
             File.Delete(path);
         }
+    }
+
+    [Theory]
+    [InlineData(false, false, true)]
+    [InlineData(false, true, true)]
+    [InlineData(true, false, false)]
+    [InlineData(true, true, true)]
+    public void Elevated_downloads_require_an_explicit_manual_request(bool elevated, bool interactive, bool allowed) =>
+        Assert.Equal(allowed, GitHubUpdates.DownloadAllowed(elevated, interactive));
+
+    [Fact]
+    public void Elevated_cache_acls_allow_only_system_and_administrators()
+    {
+        var folder = ProtectedUpdateCache.DirectoryAcl();
+        var file = ProtectedUpdateCache.FileAcl();
+        Assert.True(ProtectedUpdateCache.IsProtected(folder));
+        Assert.True(ProtectedUpdateCache.IsProtected(file));
+        var users = new SecurityIdentifier(WellKnownSidType.BuiltinUsersSid, null);
+        folder.AddAccessRule(new FileSystemAccessRule(users, FileSystemRights.Write, AccessControlType.Allow));
+        Assert.False(ProtectedUpdateCache.IsProtected(folder));
+        file.SetOwner(users);
+        Assert.False(ProtectedUpdateCache.IsProtected(file));
+    }
+
+    [Fact]
+    public void Elevated_cache_creates_a_real_protected_file_when_running_as_admin()
+    {
+        // CI Windows runners with an elevated token exercise the operating-system ACL APIs, not only descriptors.
+        if (!GitHubUpdates.IsElevated) return;
+        string dir = Path.Combine(Path.GetTempPath(), "EnhancedSnap-protected-test-" + Guid.NewGuid().ToString("N"));
+        string file = Path.Combine(dir, "sample.msi");
+        var directory = new DirectoryInfo(dir);
+        try
+        {
+            directory.Create(ProtectedUpdateCache.DirectoryAcl());
+            using (var stream = ProtectedUpdateCache.CreateFile(file)) stream.WriteByte(42);
+            ProtectedUpdateCache.ValidateFile(file);
+            Assert.True(ProtectedUpdateCache.IsProtected(new FileInfo(file).GetAccessControl()));
+        }
+        finally
+        {
+            if (File.Exists(file)) File.Delete(file);
+            if (directory.Exists) directory.Delete();
+        }
+    }
+
+    [Fact]
+    public void Installation_paths_match_without_case_or_trailing_separator_differences()
+    {
+        Assert.True(GitHubUpdates.SameInstallFolder(@"C:\Users\User\AppData\Local\Programs\Enhanced Snap", @"c:\users\user\AppData\Local\Programs\Enhanced Snap\"));
+        Assert.False(GitHubUpdates.SameInstallFolder(@"C:\Users\User\Downloads\Enhanced Snap", @"C:\Users\User\AppData\Local\Programs\Enhanced Snap"));
+        Assert.False(GitHubUpdates.SameInstallFolder("Enhanced Snap", @"C:\Enhanced Snap"));
     }
 
     [Fact]

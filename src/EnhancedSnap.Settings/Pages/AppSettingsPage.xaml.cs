@@ -47,6 +47,8 @@ public sealed partial class AppSettingsPage : Page
         var token = _pageLifetime.Token;
         CheckUpdatesButton.IsEnabled = false;
         ApplyUpdateButton.Visibility = Visibility.Collapsed;
+        OpenReleaseButton.Visibility = Visibility.Collapsed;
+        UpdateProgressBar.Visibility = Visibility.Collapsed;
         _update = null;
         UpdateStatusText.Text = S.Update_Checking;
         try
@@ -58,9 +60,12 @@ public sealed partial class AppSettingsPage : Page
                 UpdateStatusText.Text = S.Update_Current;
                 return;
             }
-            UpdateStatusText.Text = S.Format(S.Update_Available, _update.Version);
-            ApplyUpdateButton.Content = CanUseMsi(_update) ? S.Update_Install : S.Update_OpenRelease;
+            bool canInstall = CanUseMsi(_update);
+            UpdateStatusText.Text = S.Format(canInstall ? S.Update_Available : S.Update_UseRelease, _update.Version);
+            ApplyUpdateButton.Content = canInstall ? S.Update_Install : S.Update_OpenRelease;
             ApplyUpdateButton.Visibility = Visibility.Visible;
+            OpenReleaseButton.Visibility = canInstall ? Visibility.Visible : Visibility.Collapsed;
+            Log.Info($"Update { _update.Version }: MSI installation={GitHubUpdates.IsMsiInstall}, elevated={GitHubUpdates.IsElevated}, matching installer={_update.Installer is not null}, checksum={_update.Checksums is not null}");
         }
         catch (Exception ex)
         {
@@ -77,7 +82,7 @@ public sealed partial class AppSettingsPage : Page
     }
 
     private static bool CanUseMsi(UpdateRelease release) =>
-        !GitHubUpdates.IsElevated && GitHubUpdates.IsMsiInstall && release is { Installer: not null, Checksums: not null };
+        GitHubUpdates.IsMsiInstall && release is { Installer: not null, Checksums: not null };
 
     private async void ApplyUpdate_Click(object sender, RoutedEventArgs e)
     {
@@ -95,7 +100,16 @@ public sealed partial class AppSettingsPage : Page
             }
 
             UpdateStatusText.Text = S.Update_Verifying;
-            var installer = await GitHubUpdates.DownloadInstallerAsync(update, token);
+            UpdateProgressBar.Value = 0;
+            UpdateProgressBar.Visibility = Visibility.Visible;
+            var progress = new Progress<int>(value =>
+            {
+                if (!token.IsCancellationRequested && UpdateProgressBar.Visibility == Visibility.Visible)
+                    UpdateProgressBar.Value = value;
+            });
+            // This path is only reached after clicking Download and install. Elevated manual updates
+            // stage the MSI in a protected administrator-only cache, not the background user cache.
+            var installer = await GitHubUpdates.DownloadInstallerAsync(update, token, interactive: true, progress: progress);
             if (token.IsCancellationRequested) return;
             // Shell open preserves Windows Installer's UI, OS checks and Internet zone marking.
             // Never call msiexec with a silent switch or remove the unsigned-publisher warning.
@@ -118,8 +132,15 @@ public sealed partial class AppSettingsPage : Page
             {
                 CheckUpdatesButton.IsEnabled = true;
                 ApplyUpdateButton.IsEnabled = true;
+                UpdateProgressBar.Visibility = Visibility.Collapsed;
             }
         }
+    }
+
+    private async void OpenRelease_Click(object sender, RoutedEventArgs e)
+    {
+        if (_update is { } update)
+            await Windows.System.Launcher.LaunchUriAsync(update.ReleaseUrl);
     }
 
     /// <summary>Navigation parameter true: opened as About (--page about), so the About section opens.</summary>

@@ -23,7 +23,7 @@ Enhanced Snap is a window-management utility. Window management runs locally on 
 - Settings: `settings.json`, and diagnostic logs (when Enhanced Snap starts and stops, and errors; they can include
   the names of apps involved), in `%LOCALAPPDATA%\EnhancedSnap`. The Microsoft Store version keeps them in its own
   package folder, which Windows deletes when you uninstall the app.
-- These settings and logs never leave your PC. Downloaded update files and check timestamps are stored locally. You can delete them at any time (*Settings → About → Open settings folder*).
+- These settings and logs never leave your PC. Downloaded update files and check timestamps are stored locally. Normal update files can be managed via *Settings → About → Open settings folder*. Explicit administrator-mode updates are staged in the administrator-only Enhanced Snap Update Cache under Program Files; no background elevated downloads or silent installation occur.
 
 ## Children
 

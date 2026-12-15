@@ -89,7 +89,7 @@ In **Settings → Updates**, select **Check for updates** for the latest stable 
 | Check and notify | Checks about once a day and notifies you if a newer version is available. |
 | Check and download | Also downloads the matching MSI in the background when running without administrator rights. |
 
-MSI downloads are size- and SHA-256-verified, and installation still requires your confirmation in Windows Installer. No silent installation of unsigned packages. An elevated engine only checks and notifies; portable users download a new ZIP from Releases, and the original Store edition updates through the Store.
+MSI downloads are size- and SHA-256-verified, and installation still requires your confirmation in Windows Installer. No silent installation of unsigned packages. An elevated engine only checks and notifies; an explicit Download and install action in Settings uses an administrator-only cache if necessary. Portable users download a new ZIP from Releases, and the original Store edition updates through the Store.
 
 ## Quick start
 

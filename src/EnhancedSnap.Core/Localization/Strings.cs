@@ -305,6 +305,7 @@ public sealed partial class Strings
     public string Update_Checking => Get();
     public string Update_Current => Get();
     public string Update_Available => Get();
+    public string Update_UseRelease => Get();
     public string Update_Install => Get();
     public string Update_OpenRelease => Get();
     public string Update_Verifying => Get();
